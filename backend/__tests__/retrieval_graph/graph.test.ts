@@ -47,6 +47,19 @@ describe('Retrieval graph', () => {
     ]);
   });
 
+  it('does not send the pages of an earlier question again', async () => {
+    route.mockResolvedValue({ route: 'retrieve' });
+    search.mockResolvedValueOnce([page('The budget is $2.5M.', '1')]);
+    search.mockResolvedValueOnce([page('The deadline is in May.', '2')]);
+
+    const first = await graph.invoke({ query: 'What is the budget?' });
+    const second = await graph.invoke({ ...first, query: 'And the deadline?' });
+
+    expect(second.documents).toHaveLength(1);
+    expect(sent(1)).toContain('The deadline is in May.');
+    expect(sent(1)).not.toContain('$2.5M');
+  });
+
   it('does not search for a general question', async () => {
     route.mockResolvedValue({ route: 'direct' });
 
