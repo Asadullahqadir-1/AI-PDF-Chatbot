@@ -16,7 +16,7 @@ export function useChat() {
   const [isAnswering, setIsAnswering] = useState(false);
   const threadId = useRef<string | null>(null);
 
-  async function ask(question: string) {
+  async function ask(question: string, documentId?: string) {
     if (isAnswering) return;
     const before: ChatEntry[] = [
       ...messages,
@@ -32,7 +32,11 @@ export function useChat() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: question, threadId: threadId.current }),
+        body: JSON.stringify({
+          message: question,
+          threadId: threadId.current,
+          documentId,
+        }),
       });
       if (!response.ok || !response.body) {
         throw new Error((await response.json()).error);

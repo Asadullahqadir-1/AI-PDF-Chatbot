@@ -53,4 +53,19 @@ describe('POST /api/chat', () => {
     const { configurable } = stream.mock.calls[0][2].config;
     expect(configurable.filterKwargs).toEqual({ workspace: 'mine' });
   });
+
+  it('can search one PDF, but never outside this visitor', async () => {
+    await ask({ message: 'Budget?', threadId: '1', documentId: 'a' });
+    const { configurable } = stream.mock.calls[0][2].config;
+    expect(configurable.filterKwargs).toEqual({
+      workspace: 'mine',
+      documentId: 'a',
+    });
+
+    const attack = { workspace: 'theirs' };
+    await ask({ message: 'Budget?', threadId: '1', documentId: attack });
+    expect(stream.mock.calls[1][2].config.configurable.filterKwargs).toEqual({
+      workspace: 'mine',
+    });
+  });
 });

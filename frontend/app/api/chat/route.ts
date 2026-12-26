@@ -10,7 +10,7 @@ const problem = (error: string, status: number) =>
 /** Asks one question and streams what the retrieval graph does, one JSON event at a time. */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const { message, threadId } = body ?? {};
+  const { message, threadId, documentId } = body ?? {};
   if (typeof message !== 'string' || !message.trim()) {
     return problem('Message is required', 400);
   }
@@ -31,7 +31,11 @@ export async function POST(request: Request) {
       config: {
         configurable: {
           ...retrievalAssistantStreamConfig,
-          filterKwargs: { workspace },
+          // The visitor's own PDFs, or only the one that was chosen
+          filterKwargs: {
+            workspace,
+            ...(typeof documentId === 'string' && { documentId }),
+          },
         },
       },
     });

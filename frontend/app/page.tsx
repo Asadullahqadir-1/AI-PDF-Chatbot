@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChatMessage } from '@/components/chat-message';
+import { DocumentPicker } from '@/components/document-picker';
 import { DocumentShelf } from '@/components/document-shelf';
 import { QuestionBox } from '@/components/question-box';
 import { Welcome } from '@/components/welcome';
@@ -11,6 +12,10 @@ import { useDocuments } from '@/hooks/use-documents';
 export default function Home() {
   const { documents, isUploading, upload, remove, open } = useDocuments();
   const { messages, isAnswering, ask } = useChat();
+  const [chosen, setChosen] = useState<string>();
+  // The chosen PDF may have been removed since
+  const documentId = documents.find(({ id }) => id === chosen)?.id;
+  const askHere = (question: string) => ask(question, documentId);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +36,7 @@ export default function Home() {
         <div className="flex-1 overflow-y-auto px-4 md:px-8">
           <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-4 py-6">
             {messages.length === 0 && (
-              <Welcome hasDocuments={documents.length > 0} onAsk={ask} />
+              <Welcome hasDocuments={documents.length > 0} onAsk={askHere} />
             )}
             {messages.map((message, i) => (
               <ChatMessage key={i} message={message} onOpen={open} />
@@ -41,7 +46,12 @@ export default function Home() {
         </div>
         <div className="px-4 pb-4 md:px-8">
           <div className="mx-auto max-w-3xl">
-            <QuestionBox disabled={isAnswering} onAsk={ask} />
+            <DocumentPicker
+              documents={documents}
+              chosen={documentId}
+              onChoose={setChosen}
+            />
+            <QuestionBox disabled={isAnswering} onAsk={askHere} />
           </div>
         </div>
       </main>
