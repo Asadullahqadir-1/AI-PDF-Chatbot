@@ -25,4 +25,3 @@ export const createClient = () => {
   return clientInstance;
 };
 
-export const client = createClient();
