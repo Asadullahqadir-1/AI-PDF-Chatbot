@@ -37,6 +37,8 @@ const en = {
   offline: 'The chat could not be started. Is the back end running?',
   uploadFailed: 'Upload failed',
   uploadRules: 'Add at most 5 PDFs at a time, each up to 10 MB.',
+  tooManyUploads:
+    'You have added many PDFs in the last hour. Please try again later.',
   tryAgain: 'Something went wrong. Please try again.',
   someProblems: 'Some PDFs could not be used',
   locked: '{0}: it needs a password',
@@ -91,6 +93,8 @@ const ur: Record<TextKey, string> = {
   uploadFailed: 'فائل شامل نہیں ہو سکی',
   uploadRules:
     'ایک وقت میں زیادہ سے زیادہ 5 پی ڈی ایف شامل کریں، ہر ایک 10 MB تک۔',
+  tooManyUploads:
+    'آپ پچھلے ایک گھنٹے میں بہت سی پی ڈی ایف شامل کر چکے ہیں۔ براہ کرم کچھ دیر بعد کوشش کریں۔',
   tryAgain: 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔',
   someProblems: 'کچھ پی ڈی ایف استعمال نہیں ہو سکیں',
   locked: '{0}: اس پر پاس ورڈ لگا ہے',

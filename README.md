@@ -106,7 +106,7 @@ yarn test
 - At most five PDFs at a time, each up to 10 MB.
 - There are no accounts. A visitor is known by a cookie, so another browser starts empty, and clearing
   the cookies means losing the PDFs.
-- One visitor can ask 30 questions an hour (`QUESTIONS_PER_HOUR` in `frontend/.env`). The server keeps the
+- One visitor can ask 30 questions and add 20 PDFs an hour (`QUESTIONS_PER_HOUR` and `UPLOADS_PER_HOUR` in `frontend/.env`). The server keeps the
   count in its memory, so a restart begins again, and several servers count separately. It slows down
   misuse, but only a monthly budget in your OpenAI account really limits what you pay.
 - The automated tests use a stand-in for the AI, so they say nothing about the quality of the answers.

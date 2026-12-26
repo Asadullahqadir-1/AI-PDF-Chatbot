@@ -44,6 +44,14 @@ describe('POST /api/ingest', () => {
     expect(wait).not.toHaveBeenCalled();
   });
 
+  it('counts every PDF of an upload against the limit', async () => {
+    process.env.UPLOADS_PER_HOUR = '1';
+    const response = await upload(pdf('a.pdf'), pdf('b.pdf'));
+    delete process.env.UPLOADS_PER_HOUR;
+    expect(response.status).toBe(429);
+    expect(wait).not.toHaveBeenCalled();
+  });
+
   it('sends the pages of every PDF to the ingestion graph', async () => {
     const response = await upload(pdf('a.pdf'), pdf('b.pdf'));
 

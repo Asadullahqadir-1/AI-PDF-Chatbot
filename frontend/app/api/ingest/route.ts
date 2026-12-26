@@ -1,4 +1,5 @@
 import { storePages } from '@/lib/documents';
+import { takeTurn, tooMany } from '@/lib/limits';
 import { problemOf, processPDF } from '@/lib/pdf';
 import { getWorkspace } from '@/lib/workspace';
 import { UploadedDocument, UploadProblem } from '@/types/graphTypes';
@@ -47,6 +48,9 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+
+    const wait = takeTurn('UPLOADS_PER_HOUR', request, files.length);
+    if (wait) return tooMany(wait);
 
     const workspace = await getWorkspace();
     // `index` tells the page which of its files this is, because two files can have the same name

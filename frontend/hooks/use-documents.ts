@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { deleteFile, openFile, saveFile } from '@/lib/files';
+import type { TextKey } from '@/lib/texts';
 import { useToast } from '@/hooks/use-toast';
 import { useTexts } from './use-texts';
 import { useSaved } from './use-saved';
@@ -30,8 +31,11 @@ export function useDocuments() {
       files.forEach((file) => body.append('files', file));
       const response = await fetch('/api/ingest', { method: 'POST', body });
       if (!response.ok) {
-        const isRule = response.status === 400;
-        warn(t('uploadFailed'), t(isRule ? 'uploadRules' : 'tryAgain'));
+        const reasons: Record<number, TextKey> = {
+          400: 'uploadRules',
+          429: 'tooManyUploads',
+        };
+        warn(t('uploadFailed'), t(reasons[response.status] ?? 'tryAgain'));
         return;
       }
       const data = await response.json();
