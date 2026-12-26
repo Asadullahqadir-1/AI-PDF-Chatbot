@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import Home from '@/app/page';
+import { TextsProvider } from '@/hooks/use-texts';
 import { readAnswer } from '@/lib/answer';
 
 jest.mock('@/lib/events', () => ({ readEvents: jest.fn() }));
@@ -89,7 +90,7 @@ it('shows the reason when a question fails', async () => {
   );
 
   await ask('Hello?');
-  expect(screen.getByText('Is the back end running?')).toBeInTheDocument();
+  expect(screen.getByText(/Is the back end running\?/)).toBeInTheDocument();
 });
 
 it('keeps a PDF in the list when it could not be removed', async () => {
@@ -155,4 +156,22 @@ describe('saved chats', () => {
     });
     expect(screen.queryByText('It is 45 million.')).toBeNull();
   });
+});
+
+it('can be used in Urdu, and remembers the choice', async () => {
+  const page = () =>
+    render(
+      <TextsProvider>
+        <Home />
+      </TextsProvider>,
+    );
+  const { unmount } = page();
+  fireEvent.click(screen.getByRole('button', { name: 'اردو' }));
+  expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+  unmount();
+
+  page();
+  expect(screen.getByText('آپ کی پی ڈی ایف')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+  expect(document.documentElement).toHaveAttribute('dir', 'ltr');
 });

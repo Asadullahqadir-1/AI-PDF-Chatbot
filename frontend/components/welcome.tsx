@@ -1,10 +1,7 @@
 import { Button } from '@/components/ui/button';
+import { useTexts } from '@/hooks/use-texts';
 
-const QUESTIONS = [
-  'What is this document about?',
-  'List the most important dates and amounts.',
-  'What does it ask me to do?',
-];
+const QUESTIONS = ['question1', 'question2', 'question3'] as const;
 
 interface WelcomeProps {
   hasDocuments: boolean;
@@ -12,15 +9,14 @@ interface WelcomeProps {
 }
 
 export function Welcome({ hasDocuments, onAsk }: WelcomeProps) {
+  const { t } = useTexts();
   return (
     <div className="my-auto py-10">
       <h1 className="max-w-[16ch] text-balance text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-        Ask your PDF instead of reading all of it
+        {t('heading')}
       </h1>
       <p className="mt-4 max-w-prose text-lg text-muted-foreground">
-        {hasDocuments
-          ? 'Type a question below, or start with one of these.'
-          : 'Add a contract, report or manual. Every answer shows the pages it came from, so you can check it.'}
+        {t(hasDocuments ? 'introReady' : 'introEmpty')}
       </p>
       {hasDocuments && (
         <div className="mt-6 flex flex-wrap gap-2">
@@ -28,10 +24,10 @@ export function Welcome({ hasDocuments, onAsk }: WelcomeProps) {
             <Button
               key={question}
               variant="outline"
-              className="h-auto min-h-11 whitespace-normal text-left"
-              onClick={() => onAsk(question)}
+              className="h-auto min-h-11 whitespace-normal text-start"
+              onClick={() => onAsk(t(question))}
             >
-              {question}
+              {t(question)}
             </Button>
           ))}
         </div>

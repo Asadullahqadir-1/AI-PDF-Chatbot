@@ -1,5 +1,6 @@
 import { MessageSquarePlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTexts } from '@/hooks/use-texts';
 import { cn } from '@/lib/utils';
 import { Chat } from '@/types/graphTypes';
 
@@ -12,17 +13,18 @@ interface ChatListProps {
 
 /** The earlier chats. They stay in this browser. */
 export function ChatList({ chats, openId, onOpen, onRemove }: ChatListProps) {
+  const { t } = useTexts();
   if (!chats.length) return null;
   return (
     <section className="mt-6">
-      <h2 className="mb-2 font-semibold">Your chats</h2>
+      <h2 className="mb-2 font-semibold">{t('yourChats')}</h2>
       <Button
         variant="outline"
         className="mb-2 w-full"
         disabled={!openId}
         onClick={() => onOpen(undefined)}
       >
-        <MessageSquarePlus /> New chat
+        <MessageSquarePlus /> {t('newChat')}
       </Button>
       <ul className="space-y-1">
         {chats.map((chat) => (
@@ -46,7 +48,7 @@ export function ChatList({ chats, openId, onOpen, onRemove }: ChatListProps) {
               variant="ghost"
               size="icon"
               className="size-9"
-              aria-label={`Delete the chat ${chat.title}`}
+              aria-label={t('deleteChat', chat.title)}
               onClick={() => onRemove(chat)}
             >
               <X />

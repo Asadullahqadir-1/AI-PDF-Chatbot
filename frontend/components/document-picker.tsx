@@ -1,3 +1,4 @@
+import { useTexts } from '@/hooks/use-texts';
 import { UploadedDocument } from '@/types/graphTypes';
 
 interface DocumentPickerProps {
@@ -12,16 +13,17 @@ export function DocumentPicker({
   chosen,
   onChoose,
 }: DocumentPickerProps) {
+  const { t } = useTexts();
   if (documents.length < 2) return null;
   return (
     <label className="mb-2 flex items-center gap-2 text-sm">
-      <span className="shrink-0">Search in</span>
+      <span className="shrink-0">{t('searchIn')}</span>
       <select
-        className="h-9 min-w-0 max-w-xs rounded-md border bg-card px-2"
+        className="min-h-9 min-w-0 max-w-xs rounded-md border bg-card px-2"
         value={chosen ?? ''}
         onChange={(event) => onChoose(event.target.value || undefined)}
       >
-        <option value="">all PDFs</option>
+        <option value="">{t('allPdfs')}</option>
         {documents.map(({ id, name }) => (
           <option key={id} value={id}>
             {name}

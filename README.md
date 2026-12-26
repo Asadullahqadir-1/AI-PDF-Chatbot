@@ -1,7 +1,11 @@
 # AI PDF Chatbot
 
-Upload PDFs and ask questions about them. The answers come from your documents, with the pages they
-were found on.
+Upload PDFs and ask questions about them, in English or Urdu. Every answer shows the pages it came
+from, and one press opens the PDF at that page.
+
+![The chat page with two PDFs, two answers with their pages, and one question that the PDFs do not answer](docs/screenshot.png)
+
+The PDFs in the picture are invented, and the answers come from the stand-in AI that is used for testing.
 
 ## Where this comes from
 
@@ -14,8 +18,28 @@ under the MIT license.
 
 What has changed since then is in the [commit history](../../commits/main). A summary:
 
-- A fresh install and build work again, and formatting, code style and tests are checked on GitHub.
-- The tests use a stand-in for OpenAI and Supabase, so they run without keys and cost nothing.
+**New**
+
+- A page of its own, in English and Urdu, with the list of PDFs and earlier chats next to the chat
+- Press a source to open the PDF at that page
+- Choose one PDF to ask about, or all of them
+- A clear message when the PDFs do not hold the answer, instead of a guess
+- A warning about scans, locked files and pages without text
+- A ready-made setup file for Supabase
+
+**Fixed**
+
+- Every visitor used to get answers from everybody's PDFs. Now each browser has its own.
+- Removing a PDF only hid it. Now its text is deleted.
+- Pages found for earlier questions were sent again with every new question.
+- Parts of an answer could get lost on a slow connection.
+- The browser could reach the back end directly. Now only the Next.js server can.
+- A fresh install could not be built.
+
+**Checked on GitHub**
+
+- Formatting, code style, build and tests. The tests use a stand-in for OpenAI and Supabase, so they
+  run without keys and cost nothing.
 
 ## How it works
 
@@ -27,7 +51,8 @@ What has changed since then is in the [commit history](../../commits/main). A su
 1. **Ingestion graph** (`backend/src/ingestion_graph`): stores each page of a PDF with its vector.
 2. **Retrieval graph** (`backend/src/retrieval_graph`): decides whether a question needs the documents,
    finds the five best pages and answers from them.
-3. **Page** (`frontend`): uploads PDFs and shows the answer while it is being written.
+3. **Page** (`frontend`): uploads PDFs and shows the answer while it is being written. The PDFs
+   themselves and the list of chats stay in the visitor's browser.
 
 ## Set it up
 
@@ -79,6 +104,9 @@ yarn test
 
 - PDFs must have real text. The app says so when a PDF, or some of its pages, is only a scan.
 - At most five PDFs at a time, each up to 10 MB.
+- There are no accounts. A visitor is known by a cookie, so another browser starts empty, and clearing
+  the cookies means losing the PDFs.
+- There is no limit on questions. Add one before you put the app online, because you pay for every answer.
 - The automated tests use a stand-in for the AI, so they say nothing about the quality of the answers.
 
 ## License

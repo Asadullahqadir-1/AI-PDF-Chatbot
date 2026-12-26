@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { FileText, Loader2, Plus, X } from 'lucide-react';
+import { LanguageButton } from '@/components/language-button';
 import { Button } from '@/components/ui/button';
+import { useTexts } from '@/hooks/use-texts';
 import { UploadedDocument } from '@/types/graphTypes';
 
 interface DocumentShelfProps {
@@ -20,25 +22,33 @@ export function DocumentShelf({
   onUpload,
   onRemove,
 }: DocumentShelfProps) {
+  const { t } = useTexts();
   const picker = useRef<HTMLInputElement>(null);
 
   return (
     <section>
-      <h2 className="mb-2 font-semibold">Your PDFs</h2>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="font-semibold">{t('yourPdfs')}</h2>
+        <LanguageButton />
+      </div>
       <ul className="mb-3 space-y-1">
         {documents.map((document) => (
           <li
             key={document.id}
-            className="flex items-center gap-2 rounded-md bg-card py-1 pl-3 pr-1"
+            className="flex items-center gap-2 rounded-md bg-card py-1 pe-1 ps-3"
           >
             <FileText className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate" title={document.name}>
+              <span
+                dir="auto"
+                className="block truncate text-start"
+                title={document.name}
+              >
                 {document.name}
               </span>
               {document.empty?.length ? (
                 <span className="block text-sm text-destructive">
-                  No text on page {pageList(document.empty)}
+                  {t('noText', pageList(document.empty))}
                 </span>
               ) : null}
             </span>
@@ -46,7 +56,7 @@ export function DocumentShelf({
               variant="ghost"
               size="icon"
               className="size-9"
-              aria-label={`Remove ${document.name}`}
+              aria-label={t('remove', document.name)}
               onClick={() => onRemove(document)}
             >
               <X />
@@ -60,7 +70,7 @@ export function DocumentShelf({
         accept="application/pdf,.pdf"
         multiple
         hidden
-        aria-label="PDF files"
+        aria-label={t('pdfFiles')}
         onChange={(event) => {
           onUpload(Array.from(event.target.files ?? []));
           event.target.value = ''; // so that the same file can be chosen again
@@ -72,7 +82,7 @@ export function DocumentShelf({
         onClick={() => picker.current?.click()}
       >
         {isUploading ? <Loader2 className="animate-spin" /> : <Plus />}
-        {isUploading ? 'Reading your PDF' : 'Add a PDF'}
+        {t(isUploading ? 'reading' : 'addPdf')}
       </Button>
     </section>
   );

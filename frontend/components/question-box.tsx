@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTexts } from '@/hooks/use-texts';
 
 interface QuestionBoxProps {
   disabled: boolean;
@@ -8,6 +9,7 @@ interface QuestionBoxProps {
 }
 
 export function QuestionBox({ disabled, onAsk }: QuestionBoxProps) {
+  const { language, t } = useTexts();
   const [text, setText] = useState('');
 
   const send = () => {
@@ -25,11 +27,12 @@ export function QuestionBox({ disabled, onAsk }: QuestionBoxProps) {
       }}
     >
       <textarea
-        dir="auto"
+        // An empty box follows the page, and a question follows its own language
+        dir={text ? 'auto' : language === 'ur' ? 'rtl' : 'ltr'}
         rows={1}
         value={text}
-        aria-label="Your question"
-        placeholder="Ask about your PDFs"
+        aria-label={t('yourQuestion')}
+        placeholder={t('askHint')}
         className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 outline-none placeholder:text-muted-foreground"
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
@@ -48,7 +51,7 @@ export function QuestionBox({ disabled, onAsk }: QuestionBoxProps) {
         type="submit"
         size="icon"
         className="size-11"
-        aria-label="Ask"
+        aria-label={t('ask')}
         disabled={disabled || !text.trim()}
       >
         <ArrowUp />

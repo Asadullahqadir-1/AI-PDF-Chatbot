@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTexts } from '@/hooks/use-texts';
 import { cn } from '@/lib/utils';
 import { ChatEntry, PDFDocument } from '@/types/graphTypes';
 
@@ -19,13 +20,14 @@ interface ChatMessageProps {
 }
 
 export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
+  const { t } = useTexts();
   const [copied, setCopied] = useState(false);
 
   if (message.role === 'user') {
     return (
       <p
         dir="auto"
-        className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-lg bg-primary px-4 py-2 text-primary-foreground"
+        className="ms-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-lg bg-primary px-4 py-2 text-primary-foreground"
       >
         {message.content}
       </p>
@@ -45,10 +47,8 @@ export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
   if (message.notFound) {
     return (
       <article className="rounded-lg border-2 border-dashed bg-transparent px-5 py-4">
-        <p className="font-semibold">I couldn&apos;t find this in your PDFs.</p>
-        <p className="mt-1 text-muted-foreground">
-          Try other words, or check that the right PDF is added and chosen.
-        </p>
+        <p className="font-semibold">{t('notFound')}</p>
+        <p className="mt-1 text-muted-foreground">{t('notFoundHelp')}</p>
       </article>
     );
   }
@@ -71,9 +71,7 @@ export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
           role="status"
           className={cn('text-muted-foreground', isPending && 'animate-pulse')}
         >
-          {isPending
-            ? 'Looking for the answer'
-            : 'The page was closed before the answer was ready. Please ask again.'}
+          {t(isPending ? 'looking' : 'interrupted')}
         </p>
       )}
       {message.content && !message.failed && (
@@ -82,18 +80,22 @@ export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
             <button
               key={`${source.metadata.documentId}/${source.metadata.page}`}
               type="button"
-              title="Open the PDF at this page"
+              title={t('openSource')}
               className="min-h-9 max-w-full truncate rounded-t-md border-b-2 border-primary bg-accent px-3 text-accent-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               onClick={() => onOpen(source)}
             >
-              {source.metadata.filename}, page {source.metadata.page}
+              {t(
+                'source',
+                source.metadata.filename ?? 'PDF',
+                source.metadata.page ?? '?',
+              )}
             </button>
           ))}
           <Button
             variant="ghost"
             size="icon"
-            className="ml-auto size-9"
-            aria-label={copied ? 'Copied' : 'Copy the answer'}
+            className="ms-auto size-9"
+            aria-label={t(copied ? 'copied' : 'copy')}
             onClick={copy}
           >
             {copied ? <Check /> : <Copy />}

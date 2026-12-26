@@ -33,6 +33,20 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-geist-sans), var(--font-nastaliq), sans-serif;
+  }
+
+  /* Nastaliq letters hang diagonally: they need taller lines, and spacing between letters breaks them */
+  html[lang='ur'] body {
+    line-height: 2.1;
+  }
+  html[lang='ur'] :is(h1, h2, button, select, textarea) {
+    line-height: 2;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+  :is(p, textarea, button):dir(rtl) {
+    line-height: 2.1;
   }
 }
 

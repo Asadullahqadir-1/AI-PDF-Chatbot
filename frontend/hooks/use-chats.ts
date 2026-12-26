@@ -3,14 +3,17 @@ import { readAnswer } from '@/lib/answer';
 import { readEvents } from '@/lib/events';
 import { Chat, ChatEntry, PDFDocument } from '@/types/graphTypes';
 import { useSaved } from './use-saved';
+import { useTexts } from './use-texts';
 
 const MOST_CHATS = 30;
 
+/** The chat could not be started at all, most likely because the back end is not running. */
+class Offline extends Error {}
+
 async function startThread(): Promise<string> {
   const response = await fetch('/api/threads', { method: 'POST' });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
-  return data.threadId;
+  if (!response.ok) throw new Offline();
+  return (await response.json()).threadId;
 }
 
 const send = (message: string, threadId: string, documentId?: string) =>
@@ -32,6 +35,7 @@ const slim = ({ metadata }: PDFDocument): PDFDocument => ({
 
 /** All chats of this visitor, and a function that asks the next question in the open one. */
 export function useChats() {
+  const { t } = useTexts();
   const [chats, setChats] = useSaved<Chat[]>('chats', []);
   const [openId, setOpenId] = useState<string>();
   const [answeringId, setAnsweringId] = useState<string>();
@@ -72,7 +76,7 @@ export function useChats() {
         response = await send(question, threadId, documentId);
       }
       if (!response.ok || !response.body) {
-        throw new Error((await response.json()).error);
+        throw new Error(`The server replied with ${response.status}`);
       }
       change(id, { threadId });
       let isEmpty = true;
@@ -80,15 +84,12 @@ export function useChats() {
         isEmpty = !answer.content && !answer.notFound;
         show({ ...answer, sources: answer.sources.map(slim) });
       }
-      if (isEmpty) throw new Error('The answer was empty. Please try again.');
+      if (isEmpty) throw new Error('The answer was empty');
     } catch (error) {
       console.error('Error asking a question:', error);
       show({
         failed: true,
-        content:
-          error instanceof Error && error.message
-            ? error.message
-            : 'Something went wrong. Please try again.',
+        content: t(error instanceof Offline ? 'offline' : 'failed'),
       });
     } finally {
       setAnsweringId(undefined);

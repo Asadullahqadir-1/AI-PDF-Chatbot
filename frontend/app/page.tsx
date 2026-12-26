@@ -30,7 +30,7 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <aside className="max-h-[40dvh] shrink-0 overflow-y-auto border-b p-4 md:max-h-none md:w-72 md:border-b-0 md:border-r">
+      <aside className="max-h-[40dvh] shrink-0 overflow-y-auto border-b p-4 md:max-h-none md:w-72 md:border-b-0 md:border-e">
         <DocumentShelf
           documents={documents}
           isUploading={isUploading}
