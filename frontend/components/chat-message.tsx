@@ -13,10 +13,12 @@ function uniquePages(sources: PDFDocument[] = []) {
 
 interface ChatMessageProps {
   message: ChatEntry;
+  /** The answer is still being written. */
+  isPending: boolean;
   onOpen: (source: PDFDocument) => void;
 }
 
-export function ChatMessage({ message, onOpen }: ChatMessageProps) {
+export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
 
   if (message.role === 'user') {
@@ -65,8 +67,13 @@ export function ChatMessage({ message, onOpen }: ChatMessageProps) {
           {message.content}
         </p>
       ) : (
-        <p className="animate-pulse text-muted-foreground" role="status">
-          Looking for the answer
+        <p
+          role="status"
+          className={cn('text-muted-foreground', isPending && 'animate-pulse')}
+        >
+          {isPending
+            ? 'Looking for the answer'
+            : 'The page was closed before the answer was ready. Please ask again.'}
         </p>
       )}
       {message.content && !message.failed && (

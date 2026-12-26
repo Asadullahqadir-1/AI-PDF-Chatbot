@@ -72,7 +72,6 @@ const addToRemoveQueue = (toastId: string) => {
 };
 
 export const reducer = (state: State, action: Action): State => {
-  console.log('Toast reducer:', action.type, action);
   switch (action.type) {
     case 'ADD_TOAST':
       return {

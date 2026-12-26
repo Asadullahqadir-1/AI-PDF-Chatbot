@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { deleteFile, openFile, saveFile } from '@/lib/files';
 import { useToast } from '@/hooks/use-toast';
+import { useSaved } from './use-saved';
 import {
   PDFDocument,
   UploadedDocument,
@@ -15,7 +16,10 @@ const PROBLEMS = {
 /** The visitor's PDFs, with functions to add and remove them. */
 export function useDocuments() {
   const { toast } = useToast();
-  const [documents, setDocuments] = useState<UploadedDocument[]>([]);
+  const [documents, setDocuments] = useSaved<UploadedDocument[]>(
+    'documents',
+    [],
+  );
   const [isUploading, setIsUploading] = useState(false);
 
   const warn = (title: string, description: string) =>

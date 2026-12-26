@@ -1,17 +1,23 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ChatList } from '@/components/chat-list';
 import { ChatMessage } from '@/components/chat-message';
 import { DocumentPicker } from '@/components/document-picker';
 import { DocumentShelf } from '@/components/document-shelf';
 import { QuestionBox } from '@/components/question-box';
 import { Welcome } from '@/components/welcome';
-import { useChat } from '@/hooks/use-chat';
+import { useChats } from '@/hooks/use-chats';
 import { useDocuments } from '@/hooks/use-documents';
+import { ChatEntry } from '@/types/graphTypes';
+
+const NO_MESSAGES: ChatEntry[] = [];
 
 export default function Home() {
   const { documents, isUploading, upload, remove, open } = useDocuments();
-  const { messages, isAnswering, ask } = useChat();
+  const chats = useChats();
+  const { chat, answeringId, ask } = chats;
+  const messages = chat?.messages ?? NO_MESSAGES;
   const [chosen, setChosen] = useState<string>();
   // The chosen PDF may have been removed since
   const documentId = documents.find(({ id }) => id === chosen)?.id;
@@ -31,6 +37,12 @@ export default function Home() {
           onUpload={upload}
           onRemove={remove}
         />
+        <ChatList
+          chats={chats.chats}
+          openId={chat?.id}
+          onOpen={chats.open}
+          onRemove={chats.remove}
+        />
       </aside>
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="flex-1 overflow-y-auto px-4 md:px-8">
@@ -39,7 +51,14 @@ export default function Home() {
               <Welcome hasDocuments={documents.length > 0} onAsk={askHere} />
             )}
             {messages.map((message, i) => (
-              <ChatMessage key={i} message={message} onOpen={open} />
+              <ChatMessage
+                key={i}
+                message={message}
+                isPending={
+                  chat?.id === answeringId && i === messages.length - 1
+                }
+                onOpen={open}
+              />
             ))}
             <div ref={end} />
           </div>
@@ -51,7 +70,7 @@ export default function Home() {
               chosen={documentId}
               onChoose={setChosen}
             />
-            <QuestionBox disabled={isAnswering} onAsk={askHere} />
+            <QuestionBox disabled={answeringId !== undefined} onAsk={askHere} />
           </div>
         </div>
       </main>

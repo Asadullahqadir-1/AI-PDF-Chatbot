@@ -15,8 +15,9 @@ jest.mock('@/lib/files', () => ({
   deleteFile: async () => undefined,
 }));
 
-const reply = (body: unknown, ok = true) => ({
+const reply = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
   ok,
+  status,
   body: {},
   json: async () => body,
 });
@@ -24,6 +25,7 @@ const reply = (body: unknown, ok = true) => ({
 const respond = jest.fn();
 
 beforeEach(() => {
+  localStorage.clear();
   Element.prototype.scrollIntoView = jest.fn();
   respond.mockReset().mockImplementation((url: string) => {
     if (url === '/api/threads') return reply({ threadId: 'thread-1' });
@@ -101,4 +103,56 @@ it('keeps a PDF in the list when it could not be removed', async () => {
 
   await act(async () => void fireEvent.click(button()!));
   expect(button()).toBeNull();
+});
+
+describe('saved chats', () => {
+  beforeEach(() => {
+    (readAnswer as jest.Mock).mockImplementation(async function* () {
+      const metadata = { documentId: '1', filename: 'a.pdf', page: 2 };
+      const sources = [{ pageContent: 'A very long page', metadata }];
+      yield { content: 'It is 45 million.', sources };
+    });
+  });
+
+  it('are still there after the page was closed', async () => {
+    const { unmount } = render(<Home />);
+    await addPdf();
+    await ask('What is the budget?');
+    unmount();
+    expect(localStorage.getItem('chats')).not.toContain('A very long page');
+
+    render(<Home />);
+    expect(screen.getByText('a.pdf')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'What is the budget?' }),
+    );
+    expect(screen.getByText('It is 45 million.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(screen.queryByText('It is 45 million.')).toBeNull();
+  });
+
+  it('go on when the back end has forgotten them', async () => {
+    render(<Home />);
+    respond.mockImplementationOnce(() => reply({ threadId: 'old' }));
+    respond.mockImplementationOnce(() => reply({}, false, 404));
+
+    await ask('What is the budget?');
+    expect(screen.getByText('It is 45 million.')).toBeInTheDocument();
+    const last = (fetch as jest.Mock).mock.lastCall[1];
+    expect(JSON.parse(last.body).threadId).toBe('thread-1');
+  });
+
+  it('are deleted on the server too', async () => {
+    render(<Home />);
+    await ask('What is the budget?');
+    const name = 'Delete the chat What is the budget?';
+    const button = screen.getByRole('button', { name });
+    await act(async () => void fireEvent.click(button));
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/threads?id=thread-1', {
+      method: 'DELETE',
+    });
+    expect(screen.queryByText('It is 45 million.')).toBeNull();
+  });
 });

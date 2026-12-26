@@ -24,6 +24,15 @@ export interface ChatEntry {
   notFound?: boolean;
 }
 
+/** A chat, as it is saved in the visitor's browser. */
+export interface Chat {
+  id: string;
+  title: string;
+  messages: ChatEntry[];
+  /** The same chat on the LangGraph server, which remembers it for the AI. */
+  threadId?: string;
+}
+
 /** A PDF that could not be used, and why. */
 export interface UploadProblem {
   name: string;
