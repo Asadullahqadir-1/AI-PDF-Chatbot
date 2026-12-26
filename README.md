@@ -25,6 +25,9 @@ What has changed since then is in the [commit history](../../commits/main). A su
 - Choose one PDF to ask about, or all of them
 - A clear message when the PDFs do not hold the answer, instead of a guess
 - A warning about scans, locked files and pages without text
+- A Stop button, which also stops the AI, so an answer nobody reads costs nothing more
+- Download a chat with its source pages
+- A limit on questions and uploads for each visitor
 - A ready-made setup file for Supabase
 
 **Fixed**
