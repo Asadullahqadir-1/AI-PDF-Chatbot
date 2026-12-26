@@ -12,12 +12,9 @@ import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
 import { createClient } from '@/lib/langgraph-client';
 import {
-  AgentState,
-  documentType,
   PDFDocument,
   RetrieveDocumentsNodeUpdates,
 } from '@/types/graphTypes';
-import { Card, CardContent } from '@/components/ui/card';
 export default function Home() {
   const { toast } = useToast(); // Add this hook
   const [messages, setMessages] = useState<
@@ -109,7 +106,7 @@ export default function Home() {
 
       const decoder = new TextDecoder();
 
-      while (true) {
+      for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
 
@@ -278,7 +275,7 @@ export default function Home() {
                   href="https://www.oreilly.com/library/view/learning-langchain/9781098167271/"
                   className="underline hover:text-foreground"
                 >
-                  Learning LangChain (O'Reilly): Building AI and LLM
+                  Learning LangChain (O&apos;Reilly): Building AI and LLM
                   applications with LangChain and LangGraph
                 </a>
               </p>

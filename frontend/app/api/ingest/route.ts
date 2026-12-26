@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       try {
         const docs = await processPDF(file);
         allDocs.push(...docs);
-      } catch (error: any) {
+      } catch (error) {
         console.error(`Error processing file ${file.name}:`, error);
         // Continue processing other files; errors are logged
       }
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     // Run the ingestion graph
     const langGraphServerClient = createServerClient();
     const thread = await langGraphServerClient.createThread();
-    const ingestionRun = await langGraphServerClient.client.runs.wait(
+    await langGraphServerClient.client.runs.wait(
       thread.thread_id,
       'ingestion_graph',
       {
@@ -100,10 +100,10 @@ export async function POST(request: NextRequest) {
       message: 'Documents ingested successfully',
       threadId: thread.thread_id,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error processing files:', error);
     return NextResponse.json(
-      { error: 'Failed to process files', details: error.message },
+      { error: 'Failed to process files', details: String(error) },
       { status: 500 },
     );
   }
