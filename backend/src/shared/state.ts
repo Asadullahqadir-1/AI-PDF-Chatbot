@@ -12,7 +12,7 @@ export function reduceDocs(
   existing?: Document[],
   newDocs?:
     | Document[]
-    | { [key: string]: any }[]
+    | { [key: string]: unknown }[]
     | string[]
     | string
     | 'delete',
@@ -41,7 +41,7 @@ export function reduceDocs(
         existingIds.add(itemId);
       } else if (typeof item === 'object') {
         const metadata = (item as Document).metadata ?? {};
-        let itemId = metadata.uuid ?? uuidv4();
+        const itemId = metadata.uuid ?? uuidv4();
 
         if (!existingIds.has(itemId)) {
           if ('pageContent' in item) {
@@ -54,7 +54,10 @@ export function reduceDocs(
             // It's a generic object, treat it as metadata
             newList.push({
               pageContent: '',
-              metadata: { ...(item as { [key: string]: any }), uuid: itemId },
+              metadata: {
+                ...(item as { [key: string]: unknown }),
+                uuid: itemId,
+              },
             });
           }
           existingIds.add(itemId);

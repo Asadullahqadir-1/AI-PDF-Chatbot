@@ -11,10 +11,7 @@ import { ExamplePrompts } from '@/components/example-prompts';
 import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
 import { createClient } from '@/lib/langgraph-client';
-import {
-  PDFDocument,
-  RetrieveDocumentsNodeUpdates,
-} from '@/types/graphTypes';
+import { PDFDocument, RetrieveDocumentsNodeUpdates } from '@/types/graphTypes';
 export default function Home() {
   const { toast } = useToast(); // Add this hook
   const [messages, setMessages] = useState<

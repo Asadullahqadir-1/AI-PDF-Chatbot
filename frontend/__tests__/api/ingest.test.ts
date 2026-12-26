@@ -46,7 +46,9 @@ describe('POST /api/ingest', () => {
     expect(response.status).toBe(200);
     const { docs } = wait.mock.calls[0][2].input;
     expect(
-      docs.map((doc: { metadata: { filename: string } }) => doc.metadata.filename),
+      docs.map(
+        (doc: { metadata: { filename: string } }) => doc.metadata.filename,
+      ),
     ).toEqual(['a.pdf', 'b.pdf']);
   });
 });

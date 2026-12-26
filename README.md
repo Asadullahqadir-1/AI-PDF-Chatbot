@@ -36,7 +36,7 @@ This template is also an accompanying example to the book [Learning LangChain (O
 - **Document Ingestion Graph**: Upload and parse PDFs into `Document` objects, then store vector embeddings into a vector database (we use Supabase in this example).
 - **Retrieval Graph**: Handle user questions, decide whether to retrieve documents or give a direct answer, then generate concise responses with references to the retrieved documents.
 - **Streaming Responses**: Real-time streaming of partial responses from the server to the client UI.
-- **LangGraph Integration**: Built using LangGraph’s state machine approach to orchestrate ingestion and retrieval, visualise your agentic workflow, and debug each step of the graph.  
+- **LangGraph Integration**: Built using LangGraph’s state machine approach to orchestrate ingestion and retrieval, visualise your agentic workflow, and debug each step of the graph.
 - **Next.js Frontend**: Allows file uploads, real-time chat, and easy extension with React components and Tailwind.
 
 ---
@@ -58,17 +58,20 @@ This template is also an accompanying example to the book [Learning LangChain (O
 └─────────────────────┘ 4. Streamed answers  └───────────────────────────┘
 
 ```
-- **Supabase** is used as the vector store to store and retrieve relevant documents at query time.  
-- **OpenAI** (or other LLM providers) is used for language modeling.  
-- **LangGraph** orchestrates the "graph" steps for ingestion, routing, and generating responses.  
+
+- **Supabase** is used as the vector store to store and retrieve relevant documents at query time.
+- **OpenAI** (or other LLM providers) is used for language modeling.
+- **LangGraph** orchestrates the "graph" steps for ingestion, routing, and generating responses.
 - **Next.js** (React) powers the user interface for uploading PDFs and real-time chat.
 
 The system consists of:
+
 - **Backend**: A Node.js/TypeScript service that contains LangGraph agent "graphs" for:
   - **Ingestion** (`src/ingestion_graph.ts`) - handles indexing/ingesting documents
   - **Retrieval** (`src/retrieval_graph.ts`) - question-answering over the ingested documents
   - **Configuration** (`src/shared/configuration.ts`) - handles configuration for the backend api including model providers and vector stores
 - **Frontend**: A Next.js/React app that provides a web UI for users to upload PDFs and chat with the AI.
+
 ---
 
 ## Prerequisites
@@ -94,11 +97,11 @@ The system consists of:
    cd ai-pdf-chatbot-langchain
    ```
 
-2.	Install dependencies (from the monorepo root):
+2. Install dependencies (from the monorepo root):
 
 yarn install
 
-	3.	Configure environment variables in both backend and frontend. See .`env.example` files for details.
+    3.	Configure environment variables in both backend and frontend. See .`env.example` files for details.
 
 ## Environment Variables
 
@@ -139,17 +142,15 @@ Create a .env file in backend:
 
 **Explanation of Environment Variables:**
 
--   `NEXT_PUBLIC_LANGGRAPH_API_URL`: The URL where your LangGraph backend server is running.  Defaults to `http://localhost:2024` for local development. 
--   `LANGCHAIN_API_KEY`: Your LangSmith API key.  This is optional, but highly recommended for debugging and tracing your LangChain and LangGraph applications.
--   `LANGGRAPH_INGESTION_ASSISTANT_ID`: The ID of the LangGraph assistant for document ingestion. Default is `ingestion_graph`.
--   `LANGGRAPH_RETRIEVAL_ASSISTANT_ID`: The ID of the LangGraph assistant for question answering. Default is `retrieval_graph`.
--   `LANGCHAIN_TRACING_V2`:  Enable tracing to debug your application on the LangSmith platform.  Set to `true` to enable.
--   `LANGCHAIN_PROJECT`:  The name of your LangSmith project.
--   `OPENAI_API_KEY`: Your OpenAI API key.
--   `SUPABASE_URL`: Your Supabase URL.
--   `SUPABASE_SERVICE_ROLE_KEY`: Your Supabase service role key.
-
-
+- `NEXT_PUBLIC_LANGGRAPH_API_URL`: The URL where your LangGraph backend server is running. Defaults to `http://localhost:2024` for local development.
+- `LANGCHAIN_API_KEY`: Your LangSmith API key. This is optional, but highly recommended for debugging and tracing your LangChain and LangGraph applications.
+- `LANGGRAPH_INGESTION_ASSISTANT_ID`: The ID of the LangGraph assistant for document ingestion. Default is `ingestion_graph`.
+- `LANGGRAPH_RETRIEVAL_ASSISTANT_ID`: The ID of the LangGraph assistant for question answering. Default is `retrieval_graph`.
+- `LANGCHAIN_TRACING_V2`: Enable tracing to debug your application on the LangSmith platform. Set to `true` to enable.
+- `LANGCHAIN_PROJECT`: The name of your LangSmith project.
+- `OPENAI_API_KEY`: Your OpenAI API key.
+- `SUPABASE_URL`: Your Supabase URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: Your Supabase service role key.
 
 ## Local Development
 
@@ -157,15 +158,15 @@ This monorepo uses Turborepo to manage both backend and frontend projects. You c
 
 ### Running the Backend
 
-1.	Navigate to backend:
+1. Navigate to backend:
 
 ```bash
 cd backend
 ```
 
-2.	Install dependencies (already done if you ran yarn install at the root).
+2. Install dependencies (already done if you ran yarn install at the root).
 
-3.	Start LangGraph in dev mode:
+3. Start LangGraph in dev mode:
 
 ```bash
 yarn langgraph:dev
@@ -200,11 +201,9 @@ Once both services are running:
 2. Navigate to http://localhost:3000 to use the chatbot UI.
 
 3. Upload a small PDF document via the file upload button at the bottom of the page. This will trigger the ingestion graph to extract the text and store the embeddings in Supabase via the frontend `app/api/ingest` route.
-	
 4. After the ingestion is complete, ask questions in the chat input.
 
 5. The chatbot will trigger the retrieval graph via the `app/api/chat` route to retrieve the most relevant documents from the vector database and use the relevant PDF context (if needed) to answer.
-
 
 ### Uploading/Ingesting PDFs
 
@@ -224,12 +223,12 @@ The backend processes the PDFs, extracts text, and stores embeddings in Supabase
 - The system creates a unique thread per user session (frontend). All messages are kept in the state for the session.
 - For demonstration purposes, the current example UI does not store the entire conversation beyond the local thread state and is not persistent across sessions. You can extend it to persist threads in a database. However, the "ingested documents" are persistent across sessions as they are stored in a vector database.
 
-
 ## Deploying the Backend
 
 To deploy your LangGraph agent to a cloud service, you can either use LangGraph's cloud as per this [guide](https://langchain-ai.github.io/langgraph/cloud/quick_start/?h=studio#deploy-to-langgraph-cloud) or self-host it as per this [guide](https://langchain-ai.github.io/langgraph/how-tos/deploy-self-hosted/).
 
 ## Deploying the Frontend
+
 The frontend can be deployed to any hosting that supports Next.js (Vercel, Netlify, etc.).
 
 Make sure to set relevant environment variables in your deployment environment. In particular, ensure `NEXT_PUBLIC_LANGGRAPH_API_URL` is pointing to your deployed backend URL.
@@ -244,25 +243,28 @@ You can customize the agent on the backend and frontend.
 - You can adjust the prompts in the `src/retrieval_graph/prompts.ts` file.
 - If you'd like to change the retrieval model, you can do so in the `src/shared/retrieval.ts` file by adding another retriever function that encapsulates the desired client for the vector store and then updating the `makeRetriever` function to return the new retriever.
 
-
 ### Frontend
 
 - You can modify the file upload restrictions in the `app/api/ingest` route.
 - In `constants/graphConfigs.ts`, you can change the default config objects sent to the ingestion and retrieval graphs. These include the model provider, k value (no of source documents to retrieve), and retriever provider (i.e. vector store).
 
-
 ## Troubleshooting
+
 1. .env Not Loaded
+
    - Make sure you copied .env.example to .env in both backend and frontend.
    - Check your environment variables are correct and restart the dev server.
 
 2. Supabase Vector Store
+
    - Ensure you have configured your Supabase instance with the documents table and match_documents function. Check the official LangChain docs on Supabase integration.
 
 3. OpenAI Errors
+
    - Double-check your OPENAI_API_KEY. Make sure you have enough credits/quota.
 
 4. LangGraph Not Running
+
    - If yarn langgraph:dev fails, confirm your Node version is >= 18 and that you have all dependencies installed.
 
 5. Network Errors
@@ -273,4 +275,3 @@ You can customize the agent on the backend and frontend.
 If you'd like to contribute to this project, feel free to open a pull request. Ensure it is well documented and includes tests in the test files.
 
 If you'd like to learn more about building AI chatbots and agents with LangChain and LangGraph, check out the book [Learning LangChain (O'Reilly)](https://www.oreilly.com/library/view/learning-langchain/9781098167271/).
-

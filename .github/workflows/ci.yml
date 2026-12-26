@@ -25,6 +25,7 @@ jobs:
           node-version: 22
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - run: yarn --cwd backend build
-      - run: yarn --cwd frontend build
+      - run: yarn format:check
+      - run: yarn lint
+      - run: yarn build
       - run: yarn test
