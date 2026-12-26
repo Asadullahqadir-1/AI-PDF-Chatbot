@@ -11,7 +11,9 @@ import { ExamplePrompts } from '@/components/example-prompts';
 import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
 import { createClient } from '@/lib/langgraph-client';
-import { PDFDocument, RetrieveDocumentsNodeUpdates } from '@/types/graphTypes';
+import { PDFDocument } from '@/types/graphTypes';
+import { readAnswer } from '@/lib/answer';
+import { readEvents } from '@/lib/events';
 export default function Home() {
   const { toast } = useToast(); // Add this hook
   const [messages, setMessages] = useState<
@@ -29,7 +31,6 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null); // Track the AbortController
   const messagesEndRef = useRef<HTMLDivElement>(null); // Add this ref
-  const lastRetrievedDocsRef = useRef<PDFDocument[]>([]); // useRef to store the last retrieved documents
 
   useEffect(() => {
     // Create a thread when the component mounts
@@ -79,8 +80,6 @@ export default function Home() {
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
 
-    lastRetrievedDocsRef.current = []; // Clear the last retrieved documents
-
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -98,81 +97,13 @@ export default function Home() {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No reader available');
+      if (!response.body) throw new Error('The server sent no answer.');
 
-      const decoder = new TextDecoder();
-
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunkStr = decoder.decode(value);
-        const lines = chunkStr.split('\n').filter(Boolean);
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-
-          const sseString = line.slice('data: '.length);
-          let sseEvent: any;
-          try {
-            sseEvent = JSON.parse(sseString);
-          } catch (err) {
-            console.error('Error parsing SSE line:', err, line);
-            continue;
-          }
-
-          const { event, data } = sseEvent;
-
-          if (event === 'messages/partial') {
-            if (Array.isArray(data)) {
-              const lastObj = data[data.length - 1];
-              if (lastObj?.type === 'ai') {
-                const partialContent = lastObj.content ?? '';
-
-                // Only display if content is a string message
-                if (
-                  typeof partialContent === 'string' &&
-                  !partialContent.startsWith('{')
-                ) {
-                  setMessages((prev) => {
-                    const newArr = [...prev];
-                    if (
-                      newArr.length > 0 &&
-                      newArr[newArr.length - 1].role === 'assistant'
-                    ) {
-                      newArr[newArr.length - 1].content = partialContent;
-                      newArr[newArr.length - 1].sources =
-                        lastRetrievedDocsRef.current;
-                    }
-
-                    return newArr;
-                  });
-                }
-              }
-            }
-          } else if (event === 'updates' && data) {
-            if (
-              data &&
-              typeof data === 'object' &&
-              'retrieveDocuments' in data &&
-              data.retrieveDocuments &&
-              Array.isArray(data.retrieveDocuments.documents)
-            ) {
-              const retrievedDocs = (data as RetrieveDocumentsNodeUpdates)
-                .retrieveDocuments.documents as PDFDocument[];
-
-              // // Handle documents here
-              lastRetrievedDocsRef.current = retrievedDocs;
-              console.log('Retrieved documents:', retrievedDocs);
-            } else {
-              // Clear the last retrieved documents if it's a direct answer
-              lastRetrievedDocsRef.current = [];
-            }
-          } else {
-            console.log('Unknown SSE event:', event, data);
-          }
-        }
+      for await (const answer of readAnswer(readEvents(response.body))) {
+        setMessages((prev) => [
+          ...prev.slice(0, -1),
+          { role: 'assistant', ...answer },
+        ]);
       }
     } catch (error) {
       console.error('Error sending message:', error);
@@ -184,10 +115,8 @@ export default function Home() {
         variant: 'destructive',
       });
       setMessages((prev) => {
-        const newArr = [...prev];
-        newArr[newArr.length - 1].content =
-          'Sorry, there was an error processing your message.';
-        return newArr;
+        const failed = 'Sorry, there was an error processing your message.';
+        return [...prev.slice(0, -1), { role: 'assistant', content: failed }];
       });
     } finally {
       setIsLoading(false);
