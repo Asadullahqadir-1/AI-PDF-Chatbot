@@ -1,9 +1,7 @@
-// app/api/ingest/route.ts
-import { indexConfig } from '@/constants/graphConfigs';
-import { createServerClient } from '@/lib/langgraph-server';
+import { storePages } from '@/lib/documents';
 import { processPDF } from '@/lib/pdf';
 import { getWorkspace } from '@/lib/workspace';
-import { Document } from '@langchain/core/documents';
+import { UploadedDocument } from '@/types/graphTypes';
 import { NextRequest, NextResponse } from 'next/server';
 
 // Configuration constants
@@ -12,16 +10,6 @@ const ALLOWED_FILE_TYPES = ['application/pdf'];
 
 export async function POST(request: NextRequest) {
   try {
-    if (!process.env.LANGGRAPH_INGESTION_ASSISTANT_ID) {
-      return NextResponse.json(
-        {
-          error:
-            'LANGGRAPH_INGESTION_ASSISTANT_ID is not set in your environment variables',
-        },
-        { status: 500 },
-      );
-    }
-
     const formData = await request.formData();
     const files: File[] = [];
 
@@ -60,56 +48,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Process all PDFs into Documents
-    const allDocs: Document[] = [];
+    const workspace = await getWorkspace();
+    const documents: UploadedDocument[] = [];
     for (const file of files) {
       try {
-        const docs = await processPDF(file);
-        allDocs.push(...docs);
+        const pages = await processPDF(file);
+        const id = await storePages(workspace, pages);
+        documents.push({ id, name: file.name });
       } catch (error) {
         console.error(`Error processing file ${file.name}:`, error);
         // Continue processing other files; errors are logged
       }
     }
 
-    if (!allDocs.length) {
+    if (!documents.length) {
       return NextResponse.json(
         { error: 'No valid documents extracted from uploaded files' },
         { status: 500 },
       );
     }
 
-    const workspace = await getWorkspace();
-    allDocs.forEach((doc) => {
-      doc.metadata.workspace = workspace;
-    });
-
-    // Run the ingestion graph
-    const langGraphServerClient = createServerClient();
-    const thread = await langGraphServerClient.createThread();
-    await langGraphServerClient.client.runs.wait(
-      thread.thread_id,
-      'ingestion_graph',
-      {
-        input: {
-          docs: allDocs,
-        },
-        config: {
-          configurable: {
-            ...indexConfig,
-          },
-        },
-      },
-    );
-
-    return NextResponse.json({
-      message: 'Documents ingested successfully',
-      threadId: thread.thread_id,
-    });
+    return NextResponse.json({ documents });
   } catch (error) {
     console.error('Error processing files:', error);
     return NextResponse.json(
-      { error: 'Failed to process files', details: String(error) },
+      { error: 'Failed to process files' },
       { status: 500 },
     );
   }

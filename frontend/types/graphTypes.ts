@@ -4,8 +4,14 @@ import { Document } from '@langchain/core/documents';
 export type PDFDocument = Document<{
   filename?: string;
   page?: number;
-  uuid?: string;
+  documentId?: string;
 }>;
+
+/** An uploaded PDF in the list on the page. */
+export interface UploadedDocument {
+  id: string;
+  name: string;
+}
 
 export interface BaseConfiguration {
   /**

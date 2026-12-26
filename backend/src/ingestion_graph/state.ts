@@ -10,6 +10,9 @@ import { reduceDocs } from '../shared/state.js';
  * these documents.
  */
 export const IndexStateAnnotation = Annotation.Root({
+  /** Delete the pages with these details instead of adding new ones. */
+  remove: Annotation<Record<string, string> | undefined>(),
+
   /**
    * A list of documents that the agent can index.
    */

@@ -1,7 +1,6 @@
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/ingest/route';
 import { processPDF } from '@/lib/pdf';
-import { PDFDocument } from '@/types/graphTypes';
 
 const wait = jest.fn();
 
@@ -9,7 +8,6 @@ jest.mock('@/lib/pdf', () => ({ processPDF: jest.fn() }));
 jest.mock('@/lib/workspace', () => ({ getWorkspace: async () => 'mine' }));
 jest.mock('@/lib/langgraph-server', () => ({
   createServerClient: () => ({
-    createThread: async () => ({ thread_id: 'thread-1' }),
     client: { runs: { wait: (...args: unknown[]) => wait(...args) } },
   }),
 }));
@@ -46,10 +44,13 @@ describe('POST /api/ingest', () => {
     const response = await upload(pdf('a.pdf'), pdf('b.pdf'));
 
     expect(response.status).toBe(200);
-    const { docs } = wait.mock.calls[0][2].input;
-    expect(docs.map((doc: PDFDocument) => doc.metadata)).toEqual([
-      { filename: 'a.pdf', workspace: 'mine' },
-      { filename: 'b.pdf', workspace: 'mine' },
+    const { documents } = await response.json();
+    const stored = wait.mock.calls.map(
+      ([, , { input }]) => input.docs[0].metadata,
+    );
+    expect(stored).toEqual([
+      { filename: 'a.pdf', workspace: 'mine', documentId: documents[0].id },
+      { filename: 'b.pdf', workspace: 'mine', documentId: documents[1].id },
     ]);
   });
 });

@@ -7,7 +7,7 @@ import { StateGraph, END, START } from '@langchain/langgraph';
 import fs from 'fs/promises';
 
 import { IndexStateAnnotation } from './state.js';
-import { makeRetriever } from '../shared/retrieval.js';
+import { deletePages, makeRetriever } from '../shared/retrieval.js';
 import {
   ensureIndexConfiguration,
   IndexConfigurationAnnotation,
@@ -43,13 +43,26 @@ async function ingestDocs(
   return { docs: 'delete' };
 }
 
+async function removeDocs(
+  state: typeof IndexStateAnnotation.State,
+): Promise<typeof IndexStateAnnotation.Update> {
+  await deletePages(state.remove ?? {});
+  return { remove: undefined };
+}
+
 // Define the graph
 const builder = new StateGraph(
   IndexStateAnnotation,
   IndexConfigurationAnnotation,
 )
   .addNode('ingestDocs', ingestDocs)
-  .addEdge(START, 'ingestDocs')
+  .addNode('removeDocs', removeDocs)
+  .addConditionalEdges(
+    START,
+    (state) => (state.remove ? 'removeDocs' : 'ingestDocs'),
+    ['ingestDocs', 'removeDocs'],
+  )
+  .addEdge('removeDocs', END)
   .addEdge('ingestDocs', END);
 
 // Compile into a graph object that you can invoke and deploy.

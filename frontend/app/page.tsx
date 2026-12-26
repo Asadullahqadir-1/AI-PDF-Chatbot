@@ -11,7 +11,7 @@ import { ExamplePrompts } from '@/components/example-prompts';
 import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
 import { createClient } from '@/lib/langgraph-client';
-import { PDFDocument } from '@/types/graphTypes';
+import { PDFDocument, UploadedDocument } from '@/types/graphTypes';
 import { readAnswer } from '@/lib/answer';
 import { readEvents } from '@/lib/events';
 export default function Home() {
@@ -24,7 +24,7 @@ export default function Home() {
     }>
   >([]);
   const [input, setInput] = useState('');
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<UploadedDocument[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
@@ -152,12 +152,12 @@ export default function Home() {
         body: formData,
       });
 
+      const data = await response.json();
       if (!response.ok) {
-        const data = await response.json();
         throw new Error(data.error || 'Failed to upload files');
       }
 
-      setFiles((prev) => [...prev, ...selectedFiles]);
+      setFiles((prev) => [...prev, ...data.documents]);
       toast({
         title: 'Success',
         description: `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} uploaded successfully`,
@@ -180,12 +180,22 @@ export default function Home() {
     }
   };
 
-  const handleRemoveFile = (fileToRemove: File) => {
-    setFiles(files.filter((file) => file !== fileToRemove));
+  const handleRemoveFile = async (file: UploadedDocument) => {
+    const response = await fetch(`/api/documents?id=${file.id}`, {
+      method: 'DELETE',
+    }).catch(() => null);
+    if (!response?.ok) {
+      toast({
+        title: 'Not removed',
+        description: `${file.name} is still being used. Please try again.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+    setFiles((prev) => prev.filter((other) => other.id !== file.id));
     toast({
-      title: 'File removed',
-      description: `${fileToRemove.name} has been removed`,
-      variant: 'default',
+      title: 'PDF removed',
+      description: `${file.name} was deleted. Answers no longer use it.`,
     });
   };
 
@@ -222,9 +232,9 @@ export default function Home() {
         <div className="max-w-5xl mx-auto space-y-4">
           {files.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
-              {files.map((file, index) => (
+              {files.map((file) => (
                 <FilePreview
-                  key={`${file.name}-${index}`}
+                  key={file.id}
                   file={file}
                   onRemove={() => handleRemoveFile(file)}
                 />

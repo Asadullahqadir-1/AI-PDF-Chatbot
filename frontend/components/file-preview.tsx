@@ -1,8 +1,9 @@
 import { FileIcon, X } from 'lucide-react';
+import { UploadedDocument } from '@/types/graphTypes';
 import { Button } from '@/components/ui/button';
 
 interface FilePreviewProps {
-  file: File;
+  file: UploadedDocument;
   onRemove: () => void;
 }
 
@@ -23,6 +24,7 @@ export function FilePreview({ file, onRemove }: FilePreviewProps) {
         size="icon"
         className="h-8 w-8 text-gray-500 hover:text-gray-900"
         onClick={onRemove}
+        aria-label={`Remove ${file.name}`}
       >
         <X className="h-4 w-4" />
       </Button>

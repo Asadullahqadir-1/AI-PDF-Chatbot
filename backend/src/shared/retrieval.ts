@@ -8,23 +8,40 @@ import {
   ensureBaseConfiguration,
 } from './configuration.js';
 
-export async function makeSupabaseRetriever(
-  configuration: typeof BaseConfigurationAnnotation.State,
-): Promise<VectorStoreRetriever> {
+function makeSupabaseClient() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error(
       'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables are not defined',
     );
   }
+  return createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+  );
+}
+
+/** Deletes the pages whose details match the filter. An empty filter would match everything, so it is refused. */
+export async function deletePages(
+  filter: Record<string, string>,
+): Promise<void> {
+  if (!Object.keys(filter).length || Object.values(filter).some((v) => !v)) {
+    throw new Error('Say exactly which pages to delete.');
+  }
+  const { error } = await makeSupabaseClient()
+    .from('documents')
+    .delete()
+    .contains('metadata', filter);
+  if (error) throw new Error(`Could not delete the pages: ${error.message}`);
+}
+
+export async function makeSupabaseRetriever(
+  configuration: typeof BaseConfigurationAnnotation.State,
+): Promise<VectorStoreRetriever> {
   const embeddings = new OpenAIEmbeddings({
     model: 'text-embedding-3-small',
   });
-  const supabaseClient = createClient(
-    process.env.SUPABASE_URL ?? '',
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
-  );
   const vectorStore = new SupabaseVectorStore(embeddings, {
-    client: supabaseClient,
+    client: makeSupabaseClient(),
     tableName: 'documents',
     queryName: 'match_documents',
   });
