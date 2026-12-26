@@ -27,9 +27,10 @@ function upload(...files: File[]) {
 
 beforeEach(() => {
   wait.mockReset();
-  (processPDF as jest.Mock).mockImplementation(async (file: File) => [
-    { pageContent: 'Test content', metadata: { filename: file.name } },
-  ]);
+  (processPDF as jest.Mock).mockImplementation(async (file: File) => ({
+    pages: [{ pageContent: 'Test content', metadata: { filename: file.name } }],
+    empty: [],
+  }));
 });
 
 describe('POST /api/ingest', () => {
@@ -64,5 +65,21 @@ describe('POST /api/ingest', () => {
     const { documents, problems } = await response.json();
     expect(problems).toEqual([{ name: 'bad.pdf', reason: 'unreadable' }]);
     expect(documents).toMatchObject([{ name: 'good.pdf', index: 1 }]);
+  });
+
+  it('explains scans, and PDFs that could not be saved', async () => {
+    jest.spyOn(console, 'error').mockImplementation();
+    const empty = { pages: [], empty: [] };
+    (processPDF as jest.Mock).mockResolvedValueOnce(empty);
+    wait.mockRejectedValueOnce(new Error('offline'));
+    const response = await upload(pdf('scan.pdf'), pdf('b.pdf'));
+
+    expect(await response.json()).toEqual({
+      documents: [],
+      problems: [
+        { name: 'scan.pdf', reason: 'scan' },
+        { name: 'b.pdf', reason: 'notSaved' },
+      ],
+    });
   });
 });

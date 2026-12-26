@@ -54,16 +54,25 @@ export async function POST(request: NextRequest) {
     const problems: UploadProblem[] = [];
     for (const [index, file] of files.entries()) {
       const { name } = file;
-      let pages;
+      let pdf;
       try {
-        pages = await processPDF(file);
+        pdf = await processPDF(file);
       } catch (error) {
         // One bad file must not stop the others, but the visitor has to know about it
         problems.push({ name, reason: problemOf(error) });
         continue;
       }
-      const id = await storePages(workspace, pages);
-      documents.push({ id, name, index });
+      if (!pdf.pages.length) {
+        problems.push({ name, reason: 'scan' });
+        continue;
+      }
+      try {
+        const id = await storePages(workspace, pdf.pages);
+        documents.push({ id, name, index, empty: pdf.empty });
+      } catch (error) {
+        console.error(`Error storing ${name}:`, error);
+        problems.push({ name, reason: 'notSaved' });
+      }
     }
 
     return NextResponse.json({ documents, problems });

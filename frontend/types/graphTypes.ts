@@ -12,6 +12,8 @@ export type PDFDocument = Document<{
 export interface UploadedDocument {
   id: string;
   name: string;
+  /** Pages without text, which answers cannot use. */
+  empty?: number[];
 }
 
 /** One message on the page. */

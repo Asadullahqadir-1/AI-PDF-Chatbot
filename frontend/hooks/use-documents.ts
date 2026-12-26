@@ -11,6 +11,8 @@ import {
 const PROBLEMS = {
   locked: 'it needs a password',
   unreadable: 'it is damaged or not a real PDF',
+  scan: 'it is a scan or a photo, without text that can be read',
+  notSaved: 'it could not be saved. Are the back end and Supabase running?',
 };
 
 /** The visitor's PDFs, with functions to add and remove them. */

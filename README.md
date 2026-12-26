@@ -77,7 +77,7 @@ yarn test
 
 ## Limits
 
-- PDFs must have real text. The app cannot read scans.
+- PDFs must have real text. The app says so when a PDF, or some of its pages, is only a scan.
 - At most five PDFs at a time, each up to 10 MB.
 - The automated tests use a stand-in for the AI, so they say nothing about the quality of the answers.
 
