@@ -1,4 +1,5 @@
 import { Document } from '@langchain/core/documents';
+import type { Problem } from '@/lib/pdf';
 
 /** One page of an uploaded PDF. */
 export type PDFDocument = Document<{
@@ -11,6 +12,12 @@ export type PDFDocument = Document<{
 export interface UploadedDocument {
   id: string;
   name: string;
+}
+
+/** A PDF that could not be used, and why. */
+export interface UploadProblem {
+  name: string;
+  reason: Problem;
 }
 
 export interface BaseConfiguration {

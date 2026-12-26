@@ -4,7 +4,10 @@ import { processPDF } from '@/lib/pdf';
 
 const wait = jest.fn();
 
-jest.mock('@/lib/pdf', () => ({ processPDF: jest.fn() }));
+jest.mock('@/lib/pdf', () => ({
+  processPDF: jest.fn(),
+  problemOf: () => 'unreadable',
+}));
 jest.mock('@/lib/workspace', () => ({ getWorkspace: async () => 'mine' }));
 jest.mock('@/lib/langgraph-server', () => ({
   createServerClient: () => ({
@@ -52,5 +55,14 @@ describe('POST /api/ingest', () => {
       { filename: 'a.pdf', workspace: 'mine', documentId: documents[0].id },
       { filename: 'b.pdf', workspace: 'mine', documentId: documents[1].id },
     ]);
+  });
+
+  it('names the PDFs that could not be read, and still uses the others', async () => {
+    (processPDF as jest.Mock).mockRejectedValueOnce(new Error('damaged'));
+    const response = await upload(pdf('bad.pdf'), pdf('good.pdf'));
+
+    const { documents, problems } = await response.json();
+    expect(problems).toEqual([{ name: 'bad.pdf', reason: 'unreadable' }]);
+    expect(documents).toMatchObject([{ name: 'good.pdf' }]);
   });
 });

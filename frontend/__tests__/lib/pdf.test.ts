@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { processPDF } from '@/lib/pdf';
+import { problemOf, processPDF } from '@/lib/pdf';
 
 const open = (file: string, name = file) =>
   new File([fs.readFileSync(path.join(__dirname, '../files', file))], name);
@@ -13,4 +13,11 @@ it('keeps the name of the PDF and the number of every page', async () => {
     { filename: '../../report.pdf', page: 2 },
   ]);
   expect(pages[1].pageContent).toContain('45 million rupees');
+});
+
+it('says why a PDF cannot be read', async () => {
+  const reason = (file: File) => processPDF(file).catch(problemOf);
+
+  expect(await reason(open('locked.pdf'))).toBe('locked');
+  expect(await reason(new File(['%PDF-1.4 oops'], 'x.pdf'))).toBe('unreadable');
 });

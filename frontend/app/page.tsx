@@ -10,9 +10,18 @@ import { Paperclip, ArrowUp, Loader2 } from 'lucide-react';
 import { ExamplePrompts } from '@/components/example-prompts';
 import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
-import { PDFDocument, UploadedDocument } from '@/types/graphTypes';
+import {
+  PDFDocument,
+  UploadedDocument,
+  UploadProblem,
+} from '@/types/graphTypes';
 import { readAnswer } from '@/lib/answer';
 import { readEvents } from '@/lib/events';
+const PROBLEMS = {
+  locked: 'it needs a password',
+  unreadable: 'it is damaged or not a real PDF',
+};
+
 export default function Home() {
   const { toast } = useToast(); // Add this hook
   const [messages, setMessages] = useState<
@@ -156,11 +165,20 @@ export default function Home() {
       }
 
       setFiles((prev) => [...prev, ...data.documents]);
-      toast({
-        title: 'Success',
-        description: `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} uploaded successfully`,
-        variant: 'default',
-      });
+      if (data.problems.length) {
+        toast({
+          title: 'Some PDFs could not be used',
+          description: data.problems
+            .map(
+              ({ name, reason }: UploadProblem) =>
+                `${name}: ${PROBLEMS[reason]}`,
+            )
+            .join('\n'),
+          variant: 'destructive',
+        });
+      } else {
+        toast({ title: 'Ready', description: 'You can ask questions now.' });
+      }
     } catch (error) {
       console.error('Error uploading files:', error);
       toast({

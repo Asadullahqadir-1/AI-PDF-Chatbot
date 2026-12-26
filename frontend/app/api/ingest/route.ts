@@ -1,7 +1,7 @@
 import { storePages } from '@/lib/documents';
-import { processPDF } from '@/lib/pdf';
+import { problemOf, processPDF } from '@/lib/pdf';
 import { getWorkspace } from '@/lib/workspace';
-import { UploadedDocument } from '@/types/graphTypes';
+import { UploadedDocument, UploadProblem } from '@/types/graphTypes';
 import { NextRequest, NextResponse } from 'next/server';
 
 // Configuration constants
@@ -50,25 +50,21 @@ export async function POST(request: NextRequest) {
 
     const workspace = await getWorkspace();
     const documents: UploadedDocument[] = [];
+    const problems: UploadProblem[] = [];
     for (const file of files) {
+      const { name } = file;
+      let pages;
       try {
-        const pages = await processPDF(file);
-        const id = await storePages(workspace, pages);
-        documents.push({ id, name: file.name });
+        pages = await processPDF(file);
       } catch (error) {
-        console.error(`Error processing file ${file.name}:`, error);
-        // Continue processing other files; errors are logged
+        // One bad file must not stop the others, but the visitor has to know about it
+        problems.push({ name, reason: problemOf(error) });
+        continue;
       }
+      documents.push({ id: await storePages(workspace, pages), name });
     }
 
-    if (!documents.length) {
-      return NextResponse.json(
-        { error: 'No valid documents extracted from uploaded files' },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({ documents });
+    return NextResponse.json({ documents, problems });
   } catch (error) {
     console.error('Error processing files:', error);
     return NextResponse.json(
