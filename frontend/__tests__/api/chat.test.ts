@@ -5,7 +5,14 @@ const stream = jest.fn();
 jest.mock('@/lib/workspace', () => ({ getWorkspace: async () => 'mine' }));
 jest.mock('@/lib/langgraph-server', () => ({
   createServerClient: () => ({
-    client: { runs: { stream: (...args: unknown[]) => stream(...args) } },
+    client: {
+      runs: { stream: (...args: unknown[]) => stream(...args) },
+      threads: {
+        get: async (id: string) => ({
+          metadata: { workspace: id === 'other' ? 'theirs' : 'mine' },
+        }),
+      },
+    },
   }),
 }));
 
@@ -28,6 +35,12 @@ describe('POST /api/chat', () => {
   it('needs a question and a chat', async () => {
     expect((await ask({ threadId: '1' })).status).toBe(400);
     expect((await ask({ message: 'Hi' })).status).toBe(400);
+    expect(stream).not.toHaveBeenCalled();
+  });
+
+  it('refuses the chat of somebody else', async () => {
+    const response = await ask({ message: 'Hi', threadId: 'other' });
+    expect(response.status).toBe(404);
     expect(stream).not.toHaveBeenCalled();
   });
 

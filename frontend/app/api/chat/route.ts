@@ -1,113 +1,67 @@
 import { NextResponse } from 'next/server';
-import { createServerClient } from '@/lib/langgraph-server';
 import { retrievalAssistantStreamConfig } from '@/constants/graphConfigs';
+import { createServerClient } from '@/lib/langgraph-server';
+import { ownsThread } from '@/lib/threads';
 import { getWorkspace } from '@/lib/workspace';
 
-export async function POST(req: Request) {
+const problem = (error: string, status: number) =>
+  NextResponse.json({ error }, { status });
+
+/** Asks one question and streams what the retrieval graph does, one JSON event at a time. */
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  const { message, threadId } = body ?? {};
+  if (typeof message !== 'string' || !message.trim()) {
+    return problem('Message is required', 400);
+  }
+  if (typeof threadId !== 'string' || !threadId) {
+    return problem('Thread ID is required', 400);
+  }
+
   try {
-    const { message, threadId } = await req.json();
-
-    if (!message) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Message is required' }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+    const workspace = await getWorkspace();
+    if (!(await ownsThread(workspace, threadId))) {
+      return problem('This chat does not exist.', 404);
     }
 
-    if (!threadId) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Thread ID is required' }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
+    const { client } = createServerClient();
+    const events = client.runs.stream(threadId, 'retrieval_graph', {
+      input: { query: message },
+      streamMode: ['messages', 'updates'],
+      config: {
+        configurable: {
+          ...retrievalAssistantStreamConfig,
+          filterKwargs: { workspace },
         },
-      );
-    }
-
-    if (!process.env.LANGGRAPH_RETRIEVAL_ASSISTANT_ID) {
-      return new NextResponse(
-        JSON.stringify({
-          error: 'LANGGRAPH_RETRIEVAL_ASSISTANT_ID is not set',
-        }),
-        { status: 500, headers: { 'Content-Type': 'application/json' } },
-      );
-    }
-
-    try {
-      const assistantId = process.env.LANGGRAPH_RETRIEVAL_ASSISTANT_ID;
-      const serverClient = createServerClient();
-
-      const stream = await serverClient.client.runs.stream(
-        threadId,
-        assistantId,
-        {
-          input: { query: message },
-          streamMode: ['messages', 'updates'],
-          config: {
-            configurable: {
-              ...retrievalAssistantStreamConfig,
-              filterKwargs: { workspace: await getWorkspace() },
-            },
-          },
-        },
-      );
-
-      // Set up response as a stream
-      const encoder = new TextEncoder();
-      const customReadable = new ReadableStream({
-        async start(controller) {
-          try {
-            // Forward each chunk from the graph to the client
-            for await (const chunk of stream) {
-              // Only send relevant chunks
-              controller.enqueue(
-                encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`),
-              );
-            }
-          } catch (error) {
-            console.error('Streaming error:', error);
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({ error: 'Streaming error occurred' })}\n\n`,
-              ),
-            );
-          } finally {
-            controller.close();
-          }
-        },
-      });
-
-      // Return the stream with appropriate headers
-      return new Response(customReadable, {
-        headers: {
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
-    } catch (error) {
-      // Handle streamRun errors
-      console.error('Stream initialization error:', error);
-      return new NextResponse(
-        JSON.stringify({ error: 'Internal server error' }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
-    }
-  } catch (error) {
-    // Handle JSON parsing errors
-    console.error('Route error:', error);
-    return new NextResponse(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
       },
-    );
+    });
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (event: unknown) =>
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(event)}\n\n`),
+          );
+        try {
+          for await (const event of events) send(event);
+        } catch (error) {
+          console.error('Streaming error:', error);
+          send({ error: 'The answer stopped halfway. Please try again.' });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      },
+    });
+  } catch (error) {
+    console.error('Error answering a question:', error);
+    return problem('The question could not be sent. Please try again.', 500);
   }
 }

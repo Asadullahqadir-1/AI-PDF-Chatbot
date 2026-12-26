@@ -10,7 +10,6 @@ import { Paperclip, ArrowUp, Loader2 } from 'lucide-react';
 import { ExamplePrompts } from '@/components/example-prompts';
 import { ChatMessage } from '@/components/chat-message';
 import { FilePreview } from '@/components/file-preview';
-import { createClient } from '@/lib/langgraph-client';
 import { PDFDocument, UploadedDocument } from '@/types/graphTypes';
 import { readAnswer } from '@/lib/answer';
 import { readEvents } from '@/lib/events';
@@ -39,16 +38,15 @@ export default function Home() {
       if (threadId) return;
 
       try {
-        const thread = await createClient().createThread();
-
-        setThreadId(thread.thread_id);
+        const response = await fetch('/api/threads', { method: 'POST' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        setThreadId(data.threadId);
       } catch (error) {
         console.error('Error creating thread:', error);
         toast({
           title: 'Error',
-          description:
-            'Error creating thread. Please make sure you have set the LANGGRAPH_API_URL environment variable correctly. ' +
-            error,
+          description: error instanceof Error ? error.message : String(error),
           variant: 'destructive',
         });
       }

@@ -45,12 +45,12 @@ cp frontend/.env.example frontend/.env
 
 Fill in the two `.env` files:
 
-| File            | Setting                         | What it is                                                           |
-| --------------- | ------------------------------- | -------------------------------------------------------------------- |
-| `backend/.env`  | `OPENAI_API_KEY`                | Your OpenAI key                                                      |
-| `backend/.env`  | `SUPABASE_URL`                  | Project Settings > API in Supabase                                   |
-| `backend/.env`  | `SUPABASE_SERVICE_ROLE_KEY`     | The same page. It can read and change everything, so never share it. |
-| `frontend/.env` | `NEXT_PUBLIC_LANGGRAPH_API_URL` | `http://localhost:2024`                                              |
+| File            | Setting                     | What it is                                                           |
+| --------------- | --------------------------- | -------------------------------------------------------------------- |
+| `backend/.env`  | `OPENAI_API_KEY`            | Your OpenAI key                                                      |
+| `backend/.env`  | `SUPABASE_URL`              | Project Settings > API in Supabase                                   |
+| `backend/.env`  | `SUPABASE_SERVICE_ROLE_KEY` | The same page. It can read and change everything, so never share it. |
+| `frontend/.env` | `LANGGRAPH_API_URL`         | `http://localhost:2024`                                              |
 
 The lines that start with `#` are optional.
 
