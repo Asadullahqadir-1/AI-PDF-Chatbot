@@ -28,10 +28,15 @@ export async function POST(request: Request) {
     const wait = takeTurn('QUESTIONS_PER_HOUR', request);
     if (wait) return tooMany(wait);
 
+    const left = new AbortController();
     const { client } = createServerClient();
     const events = client.runs.stream(threadId, 'retrieval_graph', {
       input: { query: message },
       streamMode: ['messages', 'updates'],
+      // When the visitor presses Stop or leaves, the AI stops too, instead of writing on for money
+      signal: left.signal,
+      onDisconnect: 'cancel',
+      multitaskStrategy: 'interrupt',
       config: {
         configurable: {
           ...retrievalAssistantStreamConfig,
@@ -54,12 +59,13 @@ export async function POST(request: Request) {
         try {
           for await (const event of events) send(event);
         } catch (error) {
+          if (left.signal.aborted) return;
           console.error('Streaming error:', error);
           send({ error: 'The answer stopped halfway. Please try again.' });
-        } finally {
-          controller.close();
         }
+        if (!left.signal.aborted) controller.close();
       },
+      cancel: () => left.abort(),
     });
 
     return new Response(stream, {

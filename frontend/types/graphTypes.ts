@@ -22,6 +22,8 @@ export interface ChatEntry {
   content: string;
   sources?: PDFDocument[];
   failed?: boolean;
+  /** The visitor pressed Stop. */
+  stopped?: boolean;
   /** The PDFs do not hold the answer. */
   notFound?: boolean;
 }

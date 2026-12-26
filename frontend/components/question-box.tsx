@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTexts } from '@/hooks/use-texts';
 
 interface QuestionBoxProps {
-  disabled: boolean;
+  isAnswering: boolean;
   onAsk: (question: string) => void;
+  onStop: () => void;
 }
 
-export function QuestionBox({ disabled, onAsk }: QuestionBoxProps) {
+export function QuestionBox({ isAnswering, onAsk, onStop }: QuestionBoxProps) {
   const { language, t } = useTexts();
   const [text, setText] = useState('');
 
   const send = () => {
-    if (disabled || !text.trim()) return;
+    if (isAnswering || !text.trim()) return;
     onAsk(text.trim());
     setText('');
   };
@@ -47,15 +48,29 @@ export function QuestionBox({ disabled, onAsk }: QuestionBoxProps) {
           }
         }}
       />
-      <Button
-        type="submit"
-        size="icon"
-        className="size-11"
-        aria-label={t('ask')}
-        disabled={disabled || !text.trim()}
-      >
-        <ArrowUp />
-      </Button>
+      {isAnswering ? (
+        <Button
+          key="stop"
+          type="button"
+          size="icon"
+          className="size-11"
+          aria-label={t('stop')}
+          onClick={onStop}
+        >
+          <Square fill="currentColor" />
+        </Button>
+      ) : (
+        <Button
+          key="ask"
+          type="submit"
+          size="icon"
+          className="size-11"
+          aria-label={t('ask')}
+          disabled={!text.trim()}
+        >
+          <ArrowUp />
+        </Button>
+      )}
     </form>
   );
 }

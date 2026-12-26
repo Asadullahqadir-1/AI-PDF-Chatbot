@@ -71,8 +71,13 @@ export function ChatMessage({ message, isPending, onOpen }: ChatMessageProps) {
           role="status"
           className={cn('text-muted-foreground', isPending && 'animate-pulse')}
         >
-          {t(isPending ? 'looking' : 'interrupted')}
+          {t(
+            isPending ? 'looking' : message.stopped ? 'stopped' : 'interrupted',
+          )}
         </p>
+      )}
+      {message.content && message.stopped && (
+        <p className="mt-2 text-sm text-muted-foreground">{t('stopped')}</p>
       )}
       {message.content && !message.failed && (
         <footer className="mt-3 flex flex-wrap items-center gap-2 text-sm">

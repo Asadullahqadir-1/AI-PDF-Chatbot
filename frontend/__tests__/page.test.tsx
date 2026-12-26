@@ -93,6 +93,24 @@ it('shows the reason when a question fails', async () => {
   expect(screen.getByText(/Is the back end running\?/)).toBeInTheDocument();
 });
 
+it('keeps the part that was written when the visitor presses Stop', async () => {
+  (readAnswer as jest.Mock).mockImplementation(async function* () {
+    yield { content: 'It is', sources: [] };
+    const { signal } = (fetch as jest.Mock).mock.lastCall[1];
+    await new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(signal.reason)),
+    );
+  });
+  render(<Home />);
+  await ask('What is the budget?');
+  const button = screen.getByRole('button', { name: 'Stop the answer' });
+  await act(async () => void fireEvent.click(button));
+
+  expect(screen.getByText('It is')).toBeInTheDocument();
+  expect(screen.getByText('You stopped this answer.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument();
+});
+
 it('says when a visitor has asked too much', async () => {
   jest.spyOn(console, 'error').mockImplementation();
   render(<Home />);

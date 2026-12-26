@@ -53,6 +53,15 @@ describe('POST /api/chat', () => {
     expect(stream).not.toHaveBeenCalled();
   });
 
+  it('stops the AI when the visitor stops reading', async () => {
+    const response = await ask({ message: 'Hi', threadId: '1' });
+    const { signal, onDisconnect } = stream.mock.calls[0][2];
+    expect(signal.aborted).toBe(false);
+    await response.body!.cancel();
+    expect(signal.aborted).toBe(true);
+    expect(onDisconnect).toBe('cancel');
+  });
+
   it('searches only the PDFs of this visitor', async () => {
     const response = await ask({ message: 'Budget?', threadId: '1' });
 

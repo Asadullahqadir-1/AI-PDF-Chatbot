@@ -70,7 +70,11 @@ export default function Home() {
               chosen={documentId}
               onChoose={setChosen}
             />
-            <QuestionBox disabled={answeringId !== undefined} onAsk={askHere} />
+            <QuestionBox
+              isAnswering={answeringId !== undefined}
+              onAsk={askHere}
+              onStop={chats.stop}
+            />
           </div>
         </div>
       </main>

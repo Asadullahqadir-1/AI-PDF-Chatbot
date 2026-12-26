@@ -21,6 +21,8 @@ const en = {
   yourQuestion: 'Your question',
   askHint: 'Ask about your PDFs',
   ask: 'Ask',
+  stop: 'Stop the answer',
+  stopped: 'You stopped this answer.',
   looking: 'Looking for the answer',
   interrupted:
     'The page was closed before the answer was ready. Please ask again.',
@@ -76,6 +78,8 @@ const ur: Record<TextKey, string> = {
   yourQuestion: 'آپ کا سوال',
   askHint: 'اپنی پی ڈی ایف کے بارے میں پوچھیں',
   ask: 'پوچھیں',
+  stop: 'جواب روکیں',
+  stopped: 'آپ نے یہ جواب روک دیا۔',
   looking: 'جواب تلاش کیا جا رہا ہے',
   interrupted:
     'جواب تیار ہونے سے پہلے صفحہ بند ہو گیا تھا۔ براہ کرم دوبارہ پوچھیں۔',
