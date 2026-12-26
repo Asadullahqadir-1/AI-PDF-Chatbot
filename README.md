@@ -51,7 +51,8 @@ Fill in the two `.env` files:
 | `backend/.env`  | `SUPABASE_URL`                  | Project Settings > API in Supabase                                   |
 | `backend/.env`  | `SUPABASE_SERVICE_ROLE_KEY`     | The same page. It can read and change everything, so never share it. |
 | `frontend/.env` | `NEXT_PUBLIC_LANGGRAPH_API_URL` | `http://localhost:2024`                                              |
-| both            | `LANGCHAIN_API_KEY`             | A [LangSmith](https://smith.langchain.com) key                       |
+
+The lines that start with `#` are optional.
 
 Then open the SQL Editor in Supabase, paste [`supabase/setup.sql`](supabase/setup.sql) and press **Run**.
 It creates the table and the search function.
