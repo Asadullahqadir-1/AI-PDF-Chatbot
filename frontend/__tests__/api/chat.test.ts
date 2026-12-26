@@ -44,6 +44,15 @@ describe('POST /api/chat', () => {
     expect(stream).not.toHaveBeenCalled();
   });
 
+  it('stops a visitor who asks too much', async () => {
+    process.env.QUESTIONS_PER_HOUR = '0';
+    const response = await ask({ message: 'Hi', threadId: '1' });
+    delete process.env.QUESTIONS_PER_HOUR;
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
+    expect(stream).not.toHaveBeenCalled();
+  });
+
   it('searches only the PDFs of this visitor', async () => {
     const response = await ask({ message: 'Budget?', threadId: '1' });
 

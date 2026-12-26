@@ -93,6 +93,16 @@ it('shows the reason when a question fails', async () => {
   expect(screen.getByText(/Is the back end running\?/)).toBeInTheDocument();
 });
 
+it('says when a visitor has asked too much', async () => {
+  jest.spyOn(console, 'error').mockImplementation();
+  render(<Home />);
+  respond.mockReturnValueOnce(reply({ threadId: 'thread-1' }));
+  respond.mockReturnValueOnce(reply({}, false, 429));
+
+  await ask('Hello?');
+  expect(screen.getByText(/many questions in the last hour/)).toBeVisible();
+});
+
 it('keeps a PDF in the list when it could not be removed', async () => {
   render(<Home />);
   await addPdf();

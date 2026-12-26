@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { retrievalAssistantStreamConfig } from '@/constants/graphConfigs';
 import { createServerClient } from '@/lib/langgraph-server';
+import { takeTurn, tooMany } from '@/lib/limits';
 import { ownsThread } from '@/lib/threads';
 import { getWorkspace } from '@/lib/workspace';
 
@@ -23,6 +24,9 @@ export async function POST(request: Request) {
     if (!(await ownsThread(workspace, threadId))) {
       return problem('This chat does not exist.', 404);
     }
+
+    const wait = takeTurn('QUESTIONS_PER_HOUR', request);
+    if (wait) return tooMany(wait);
 
     const { client } = createServerClient();
     const events = client.runs.stream(threadId, 'retrieval_graph', {

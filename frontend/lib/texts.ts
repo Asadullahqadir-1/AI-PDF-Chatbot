@@ -32,6 +32,8 @@ const en = {
   copy: 'Copy the answer',
   copied: 'Copied',
   failed: 'The question could not be answered. Please try again.',
+  tooMany:
+    'You have asked many questions in the last hour. Please try again later.',
   offline: 'The chat could not be started. Is the back end running?',
   uploadFailed: 'Upload failed',
   uploadRules: 'Add at most 5 PDFs at a time, each up to 10 MB.',
@@ -83,6 +85,8 @@ const ur: Record<TextKey, string> = {
   copy: 'جواب کاپی کریں',
   copied: 'کاپی ہو گیا',
   failed: 'سوال کا جواب نہیں مل سکا۔ براہ کرم دوبارہ کوشش کریں۔',
+  tooMany:
+    'آپ پچھلے ایک گھنٹے میں بہت سے سوال پوچھ چکے ہیں۔ براہ کرم کچھ دیر بعد کوشش کریں۔',
   offline: 'گفتگو شروع نہیں ہو سکی۔ کیا بیک اینڈ چل رہا ہے؟',
   uploadFailed: 'فائل شامل نہیں ہو سکی',
   uploadRules:

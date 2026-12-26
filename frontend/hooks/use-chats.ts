@@ -10,6 +10,9 @@ const MOST_CHATS = 30;
 /** The chat could not be started at all, most likely because the back end is not running. */
 class Offline extends Error {}
 
+/** This visitor asked too many questions in one hour. */
+class TooMany extends Error {}
+
 async function startThread(): Promise<string> {
   const response = await fetch('/api/threads', { method: 'POST' });
   if (!response.ok) throw new Offline();
@@ -75,6 +78,7 @@ export function useChats() {
         threadId = await startThread();
         response = await send(question, threadId, documentId);
       }
+      if (response.status === 429) throw new TooMany();
       if (!response.ok || !response.body) {
         throw new Error(`The server replied with ${response.status}`);
       }
@@ -87,10 +91,13 @@ export function useChats() {
       if (isEmpty) throw new Error('The answer was empty');
     } catch (error) {
       console.error('Error asking a question:', error);
-      show({
-        failed: true,
-        content: t(error instanceof Offline ? 'offline' : 'failed'),
-      });
+      const reason =
+        error instanceof Offline
+          ? 'offline'
+          : error instanceof TooMany
+            ? 'tooMany'
+            : 'failed';
+      show({ failed: true, content: t(reason) });
     } finally {
       setAnsweringId(undefined);
     }
