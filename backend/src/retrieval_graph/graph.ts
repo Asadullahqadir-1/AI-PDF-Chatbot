@@ -21,7 +21,6 @@ async function checkQueryType(
   //schema for routing
   const schema = z.object({
     route: z.enum(['retrieve', 'direct']),
-    directAnswer: z.string().optional(),
   });
 
   const configuration = ensureAgentConfiguration(config);

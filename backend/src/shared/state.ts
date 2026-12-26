@@ -11,11 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 export function reduceDocs(
   existing?: Document[],
   newDocs?:
-    | Document[]
-    | { [key: string]: unknown }[]
-    | string[]
-    | string
-    | 'delete',
+    Document[] | { [key: string]: unknown }[] | string[] | string | 'delete',
 ): Document[] {
   if (newDocs === 'delete') {
     return [];

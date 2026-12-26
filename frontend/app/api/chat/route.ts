@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/langgraph-server';
 import { retrievalAssistantStreamConfig } from '@/constants/graphConfigs';
 
-export const runtime = 'edge';
-
 export async function POST(req: Request) {
   try {
     const { message, threadId } = await req.json();
