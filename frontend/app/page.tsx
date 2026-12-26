@@ -9,7 +9,7 @@ import { useChat } from '@/hooks/use-chat';
 import { useDocuments } from '@/hooks/use-documents';
 
 export default function Home() {
-  const { documents, isUploading, upload, remove } = useDocuments();
+  const { documents, isUploading, upload, remove, open } = useDocuments();
   const { messages, isAnswering, ask } = useChat();
   const end = useRef<HTMLDivElement>(null);
 
@@ -34,13 +34,15 @@ export default function Home() {
               <Welcome hasDocuments={documents.length > 0} onAsk={ask} />
             )}
             {messages.map((message, i) => (
-              <ChatMessage key={i} message={message} />
+              <ChatMessage key={i} message={message} onOpen={open} />
             ))}
             <div ref={end} />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-3xl px-4 pb-4 md:px-8">
-          <QuestionBox disabled={isAnswering} onAsk={ask} />
+        <div className="px-4 pb-4 md:px-8">
+          <div className="mx-auto max-w-3xl">
+            <QuestionBox disabled={isAnswering} onAsk={ask} />
+          </div>
         </div>
       </main>
     </div>

@@ -63,6 +63,6 @@ describe('POST /api/ingest', () => {
 
     const { documents, problems } = await response.json();
     expect(problems).toEqual([{ name: 'bad.pdf', reason: 'unreadable' }]);
-    expect(documents).toMatchObject([{ name: 'good.pdf' }]);
+    expect(documents).toMatchObject([{ name: 'good.pdf', index: 1 }]);
   });
 });

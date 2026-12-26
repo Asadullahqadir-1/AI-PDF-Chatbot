@@ -11,7 +11,12 @@ function uniquePages(sources: PDFDocument[] = []) {
   return [...new Map(sources.map((source) => [key(source), source])).values()];
 }
 
-export function ChatMessage({ message }: { message: ChatEntry }) {
+interface ChatMessageProps {
+  message: ChatEntry;
+  onOpen: (source: PDFDocument) => void;
+}
+
+export function ChatMessage({ message, onOpen }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
 
   if (message.role === 'user') {
@@ -55,13 +60,16 @@ export function ChatMessage({ message }: { message: ChatEntry }) {
       )}
       {message.content && !message.failed && (
         <footer className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          {pages.map(({ metadata }) => (
-            <span
-              key={`${metadata.documentId}/${metadata.page}`}
-              className="max-w-full truncate rounded-t-md border-b-2 border-primary bg-accent px-3 py-1.5 text-accent-foreground"
+          {pages.map((source) => (
+            <button
+              key={`${source.metadata.documentId}/${source.metadata.page}`}
+              type="button"
+              title="Open the PDF at this page"
+              className="min-h-9 max-w-full truncate rounded-t-md border-b-2 border-primary bg-accent px-3 text-accent-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              onClick={() => onOpen(source)}
             >
-              {metadata.filename}, page {metadata.page}
-            </span>
+              {source.metadata.filename}, page {source.metadata.page}
+            </button>
           ))}
           <Button
             variant="ghost"

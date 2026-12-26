@@ -7,6 +7,14 @@ import { readAnswer } from '@/lib/answer';
 jest.mock('@/lib/events', () => ({ readEvents: jest.fn() }));
 jest.mock('@/lib/answer', () => ({ readAnswer: jest.fn() }));
 
+const openFile = jest.fn();
+const saveFile = jest.fn();
+jest.mock('@/lib/files', () => ({
+  openFile: (...args: unknown[]) => openFile(...args),
+  saveFile: async (...args: unknown[]) => saveFile(...args),
+  deleteFile: async () => undefined,
+}));
+
 const reply = (body: unknown, ok = true) => ({
   ok,
   body: {},
@@ -20,7 +28,10 @@ beforeEach(() => {
   respond.mockReset().mockImplementation((url: string) => {
     if (url === '/api/threads') return reply({ threadId: 'thread-1' });
     if (url === '/api/ingest') {
-      return reply({ documents: [{ id: '1', name: 'a.pdf' }], problems: [] });
+      return reply({
+        documents: [{ id: '1', name: 'a.pdf', index: 0 }],
+        problems: [],
+      });
     }
     return reply({});
   });
@@ -59,7 +70,13 @@ it('adds a PDF, answers a question and shows the page', async () => {
 
   await ask('What is the budget?');
   expect(screen.getByText('It is 45 million.')).toBeInTheDocument();
-  expect(screen.getAllByText('a.pdf, page 2')).toHaveLength(1);
+
+  // One button for each page, which opens the visitor's own copy there
+  expect(saveFile).toHaveBeenCalledWith('1', expect.any(File));
+  openFile.mockResolvedValue(true);
+  const source = screen.getByRole('button', { name: 'a.pdf, page 2' });
+  await act(async () => void fireEvent.click(source));
+  expect(openFile).toHaveBeenCalledWith('1', 2);
 });
 
 it('shows the reason when a question fails', async () => {

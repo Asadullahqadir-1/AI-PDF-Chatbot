@@ -1,6 +1,11 @@
 import { useState } from 'react';
+import { deleteFile, openFile, saveFile } from '@/lib/files';
 import { useToast } from '@/hooks/use-toast';
-import { UploadedDocument, UploadProblem } from '@/types/graphTypes';
+import {
+  PDFDocument,
+  UploadedDocument,
+  UploadProblem,
+} from '@/types/graphTypes';
 
 const PROBLEMS = {
   locked: 'it needs a password',
@@ -26,7 +31,13 @@ export function useDocuments() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
 
-      setDocuments((old) => [...old, ...data.documents]);
+      const added: UploadedDocument[] = [];
+      for (const { index, ...document } of data.documents) {
+        added.push(document);
+        // Without a copy, questions still work and only opening a source does not
+        await saveFile(document.id, files[index]).catch(console.warn);
+      }
+      setDocuments((old) => [...old, ...added]);
       if (data.problems.length) {
         const lines = data.problems.map(
           ({ name, reason }: UploadProblem) => `${name}: ${PROBLEMS[reason]}`,
@@ -50,10 +61,18 @@ export function useDocuments() {
     }).catch(() => null);
     if (response?.ok) {
       setDocuments((old) => old.filter((document) => document.id !== id));
+      await deleteFile(id).catch(console.warn);
     } else {
       warn('Not removed', `${name} is still being used. Please try again.`);
     }
   }
 
-  return { documents, isUploading, upload, remove };
+  async function open({ metadata }: PDFDocument) {
+    const opened = await openFile(metadata.documentId ?? '', metadata.page);
+    if (!opened) {
+      warn('PDF not found', 'This browser no longer has a copy of that PDF.');
+    }
+  }
+
+  return { documents, isUploading, upload, remove, open };
 }

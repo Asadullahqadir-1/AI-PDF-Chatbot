@@ -49,9 +49,10 @@ export async function POST(request: NextRequest) {
     }
 
     const workspace = await getWorkspace();
-    const documents: UploadedDocument[] = [];
+    // `index` tells the page which of its files this is, because two files can have the same name
+    const documents: (UploadedDocument & { index: number })[] = [];
     const problems: UploadProblem[] = [];
-    for (const file of files) {
+    for (const [index, file] of files.entries()) {
       const { name } = file;
       let pages;
       try {
@@ -61,7 +62,8 @@ export async function POST(request: NextRequest) {
         problems.push({ name, reason: problemOf(error) });
         continue;
       }
-      documents.push({ id: await storePages(workspace, pages), name });
+      const id = await storePages(workspace, pages);
+      documents.push({ id, name, index });
     }
 
     return NextResponse.json({ documents, problems });
