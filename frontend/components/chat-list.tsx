@@ -1,6 +1,7 @@
-import { MessageSquarePlus, X } from 'lucide-react';
+import { Download, MessageSquarePlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTexts } from '@/hooks/use-texts';
+import { chatAsText, download, fileNameOf } from '@/lib/export';
 import { cn } from '@/lib/utils';
 import { Chat } from '@/types/graphTypes';
 
@@ -44,6 +45,18 @@ export function ChatList({ chats, openId, onOpen, onRemove }: ChatListProps) {
             >
               {chat.title}
             </button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-9"
+              aria-label={t('saveChat', chat.title)}
+              title={t('saveChat', chat.title)}
+              onClick={() =>
+                download(fileNameOf(chat.title), chatAsText(chat, t))
+              }
+            >
+              <Download />
+            </Button>
             <Button
               variant="ghost"
               size="icon"

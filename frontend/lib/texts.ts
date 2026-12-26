@@ -8,6 +8,7 @@ const en = {
   noText: 'No text on page {0}',
   yourChats: 'Your chats',
   newChat: 'New chat',
+  saveChat: 'Download the chat {0}',
   deleteChat: 'Delete the chat {0}',
   heading: 'Ask your PDF instead of reading all of it',
   introEmpty:
@@ -65,6 +66,7 @@ const ur: Record<TextKey, string> = {
   noText: 'صفحہ {0} پر کوئی متن نہیں',
   yourChats: 'آپ کی گفتگو',
   newChat: 'نئی گفتگو',
+  saveChat: 'گفتگو ڈاؤن لوڈ کریں: {0}',
   deleteChat: 'گفتگو حذف کریں: {0}',
   heading: 'پوری پی ڈی ایف پڑھنے کے بجائے اس سے پوچھیں',
   introEmpty:

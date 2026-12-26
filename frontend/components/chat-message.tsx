@@ -2,15 +2,9 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTexts } from '@/hooks/use-texts';
+import { uniquePages } from '@/lib/export';
 import { cn } from '@/lib/utils';
 import { ChatEntry, PDFDocument } from '@/types/graphTypes';
-
-/** Every page once, even if several parts of it were used. */
-function uniquePages(sources: PDFDocument[] = []) {
-  const key = ({ metadata }: PDFDocument) =>
-    `${metadata.documentId}/${metadata.page}`;
-  return [...new Map(sources.map((source) => [key(source), source])).values()];
-}
 
 interface ChatMessageProps {
   message: ChatEntry;
