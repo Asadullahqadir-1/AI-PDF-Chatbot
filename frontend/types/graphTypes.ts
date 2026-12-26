@@ -1,56 +1,11 @@
 import { Document } from '@langchain/core/documents';
 
-/**
- * Represents the state of the retrieval graph / agent.
- */
-export type documentType =
-  PDFDocument[] | { [key: string]: any }[] | string[] | string | 'delete';
-export interface AgentState {
-  query?: string;
-  route?: string;
-  messages: Array<{
-    content: string;
-    additional_kwargs: Record<string, any>;
-    response_metadata: Record<string, any>;
-    id: string;
-    type: 'human' | 'assistant';
-  }>;
-  documents: documentType;
-}
-
-export interface RetrieveDocumentsNodeUpdates {
-  retrieveDocuments: {
-    documents: documentType;
-  };
-}
-
-export type PDFDocument = Document & {
-  metadata?: {
-    loc?: {
-      lines?: {
-        from: number;
-        to: number;
-      };
-      pageNumber?: number;
-    };
-    pdf?: {
-      info?: {
-        Title?: string;
-        Creator?: string;
-        Producer?: string;
-        CreationDate?: string;
-        IsXFAPresent?: boolean;
-        PDFFormatVersion?: string;
-        IsAcroFormPresent?: boolean;
-      };
-      version?: string;
-      metadata?: any;
-      totalPages?: number;
-    };
-    uuid?: string;
-    source?: string;
-  };
-};
+/** One page of an uploaded PDF. */
+export type PDFDocument = Document<{
+  filename?: string;
+  page?: number;
+  uuid?: string;
+}>;
 
 export interface BaseConfiguration {
   /**
