@@ -53,8 +53,8 @@ Fill in the two `.env` files:
 | `frontend/.env` | `NEXT_PUBLIC_LANGGRAPH_API_URL` | `http://localhost:2024`                                              |
 | both            | `LANGCHAIN_API_KEY`             | A [LangSmith](https://smith.langchain.com) key                       |
 
-Supabase also needs a table called `documents` and a function called `match_documents`. See the
-[LangChain guide](https://js.langchain.com/docs/integrations/vectorstores/supabase/).
+Then open the SQL Editor in Supabase, paste [`supabase/setup.sql`](supabase/setup.sql) and press **Run**.
+It creates the table and the search function.
 
 ## Run it
 
