@@ -14,6 +14,14 @@ export interface UploadedDocument {
   name: string;
 }
 
+/** One message on the page. */
+export interface ChatEntry {
+  role: 'user' | 'assistant';
+  content: string;
+  sources?: PDFDocument[];
+  failed?: boolean;
+}
+
 /** A PDF that could not be used, and why. */
 export interface UploadProblem {
   name: string;

@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { UploadedDocument, UploadProblem } from '@/types/graphTypes';
+
+const PROBLEMS = {
+  locked: 'it needs a password',
+  unreadable: 'it is damaged or not a real PDF',
+};
+
+/** The visitor's PDFs, with functions to add and remove them. */
+export function useDocuments() {
+  const { toast } = useToast();
+  const [documents, setDocuments] = useState<UploadedDocument[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const warn = (title: string, description: string) =>
+    toast({ title, description, variant: 'destructive' });
+
+  async function upload(files: File[]) {
+    if (!files.length || isUploading) return;
+    setIsUploading(true);
+    try {
+      const body = new FormData();
+      files.forEach((file) => body.append('files', file));
+      const response = await fetch('/api/ingest', { method: 'POST', body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      setDocuments((old) => [...old, ...data.documents]);
+      if (data.problems.length) {
+        const lines = data.problems.map(
+          ({ name, reason }: UploadProblem) => `${name}: ${PROBLEMS[reason]}`,
+        );
+        warn('Some PDFs could not be used', lines.join('\n'));
+      }
+    } catch (error) {
+      console.error('Error uploading PDFs:', error);
+      warn(
+        'Upload failed',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function remove({ id, name }: UploadedDocument) {
+    const response = await fetch(`/api/documents?id=${id}`, {
+      method: 'DELETE',
+    }).catch(() => null);
+    if (response?.ok) {
+      setDocuments((old) => old.filter((document) => document.id !== id));
+    } else {
+      warn('Not removed', `${name} is still being used. Please try again.`);
+    }
+  }
+
+  return { documents, isUploading, upload, remove };
+}

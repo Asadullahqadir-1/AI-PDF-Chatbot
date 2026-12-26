@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { Toaster } from '@/components/ui/toaster';
@@ -6,15 +6,12 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Learning LangChain Book Chatbot Demo',
-  description: "A chatbot demo based on Learning LangChain (O'Reilly)",
+  title: 'Ask your PDF',
+  description:
+    'Upload PDFs and ask questions about them. Every answer shows the pages it came from.',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={GeistSans.className}>
@@ -24,5 +21,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-import './globals.css';

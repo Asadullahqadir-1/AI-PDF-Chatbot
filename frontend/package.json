@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "version": "0.1.0",
-  "description": "Frontend for the AI chatbot based on the book Learning LangChain",
+  "description": "The page and server of the PDF chatbot",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,6 @@
     "@langchain/community": "^0.3.59",
     "@langchain/core": "^0.3.80",
     "@langchain/langgraph-sdk": "^0.1.10",
-    "@radix-ui/react-accordion": "^1.2.2",
     "@radix-ui/react-slot": "^1.1.1",
     "@radix-ui/react-toast": "^1.2.4",
     "autoprefixer": "^10.4.20",
