@@ -31,7 +31,7 @@ describe('Prompt Templates', () => {
       });
 
       expect(formattedPrompt.toString()).toContain(
-        'You are an assistant for question-answering tasks',
+        'Use only the documents below',
       );
       expect(formattedPrompt.toString()).toContain(context);
       expect(formattedPrompt.toString()).toContain(question);

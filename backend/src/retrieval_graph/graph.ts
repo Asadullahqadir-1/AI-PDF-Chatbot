@@ -2,9 +2,13 @@ import { StateGraph, START, END } from '@langchain/langgraph';
 import { AgentStateAnnotation } from './state.js';
 import { makeRetriever } from '../shared/retrieval.js';
 import { formatDocs } from './utils.js';
-import { HumanMessage } from '@langchain/core/messages';
+import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import { z } from 'zod';
-import { RESPONSE_SYSTEM_PROMPT, ROUTER_SYSTEM_PROMPT } from './prompts.js';
+import {
+  NOT_FOUND,
+  RESPONSE_SYSTEM_PROMPT,
+  ROUTER_SYSTEM_PROMPT,
+} from './prompts.js';
 import { RunnableConfig } from '@langchain/core/runnables';
 import {
   AgentConfigurationAnnotation,
@@ -84,28 +88,21 @@ async function generateResponse(
   state: typeof AgentStateAnnotation.State,
   config: RunnableConfig,
 ): Promise<typeof AgentStateAnnotation.Update> {
+  const question = new HumanMessage(state.query);
+  if (!state.documents.length) {
+    // Nothing to read, so there is no need to pay for an answer
+    return { messages: [question, new AIMessage(NOT_FOUND)] };
+  }
+
   const configuration = ensureAgentConfiguration(config);
-  const context = formatDocs(state.documents);
   const model = await loadChatModel(configuration.queryModel);
-  const promptTemplate = RESPONSE_SYSTEM_PROMPT;
-
-  const formattedPrompt = await promptTemplate.invoke({
+  const prompt = await RESPONSE_SYSTEM_PROMPT.invoke({
+    context: formatDocs(state.documents),
+    history: state.messages,
     question: state.query,
-    context: context,
   });
-
-  const userHumanMessage = new HumanMessage(state.query);
-
-  // Create a human message with the formatted prompt that includes context
-  const formattedPromptMessage = new HumanMessage(formattedPrompt.toString());
-
-  const messageHistory = [...state.messages, formattedPromptMessage];
-
-  // Let MessagesAnnotation handle the message history
-  const response = await model.invoke(messageHistory);
-
-  // Return both the current query and the AI response to be handled by MessagesAnnotation's reducer
-  return { messages: [userHumanMessage, response] };
+  const response = await model.invoke(prompt.toChatMessages());
+  return { messages: [question, response] };
 }
 
 const builder = new StateGraph(

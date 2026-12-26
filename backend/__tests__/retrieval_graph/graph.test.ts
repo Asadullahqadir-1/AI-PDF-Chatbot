@@ -60,6 +60,16 @@ describe('Retrieval graph', () => {
     expect(sent(1)).not.toContain('$2.5M');
   });
 
+  it('says that nothing was found, without asking the model', async () => {
+    route.mockResolvedValue({ route: 'retrieve' });
+    search.mockResolvedValue([]);
+
+    const result = await graph.invoke({ query: 'What is the budget?' });
+
+    expect(result.messages[1].content).toBe('NOT_FOUND');
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it('does not search for a general question', async () => {
     route.mockResolvedValue({ route: 'direct' });
 

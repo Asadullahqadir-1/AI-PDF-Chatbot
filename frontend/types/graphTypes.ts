@@ -20,6 +20,8 @@ export interface ChatEntry {
   content: string;
   sources?: PDFDocument[];
   failed?: boolean;
+  /** The PDFs do not hold the answer. */
+  notFound?: boolean;
 }
 
 /** A PDF that could not be used, and why. */

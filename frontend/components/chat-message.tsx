@@ -40,6 +40,17 @@ export function ChatMessage({ message, onOpen }: ChatMessageProps) {
     }
   };
 
+  if (message.notFound) {
+    return (
+      <article className="rounded-lg border-2 border-dashed bg-transparent px-5 py-4">
+        <p className="font-semibold">I couldn&apos;t find this in your PDFs.</p>
+        <p className="mt-1 text-muted-foreground">
+          Try other words, or check that the right PDF is added and chosen.
+        </p>
+      </article>
+    );
+  }
+
   const pages = uniquePages(message.sources);
   return (
     <article className="rounded-lg bg-card px-5 py-4 shadow-sm">

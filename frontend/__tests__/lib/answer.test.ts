@@ -57,6 +57,22 @@ it('shows an answer that starts with a curly bracket', async () => {
   expect(answer?.content).toBe('{4} is the answer.');
 });
 
+it('says that nothing was found, without showing the code word', async () => {
+  const events = [
+    partial('reply', 'NOT'),
+    partial('reply', 'NOT_FOUND'),
+    {
+      event: 'updates',
+      data: { generateResponse: { messages: [{ content: 'NOT_FOUND' }] } },
+    },
+  ];
+  const seen = [];
+  for await (const answer of readAnswer(readEvents(stream(events, 9)))) {
+    seen.push(answer);
+  }
+  expect(seen).toEqual([{ content: '', sources: [], notFound: true }]);
+});
+
 it('reports a problem instead of waiting for ever', async () => {
   await expect(last([{ error: 'Broken' }])).rejects.toThrow('Broken');
   await expect(last([{ event: 'error', data: {} }])).rejects.toThrow();

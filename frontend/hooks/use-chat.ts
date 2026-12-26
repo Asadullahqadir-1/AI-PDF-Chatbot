@@ -41,12 +41,12 @@ export function useChat() {
       if (!response.ok || !response.body) {
         throw new Error((await response.json()).error);
       }
-      let content = '';
+      let isEmpty = true;
       for await (const answer of readAnswer(readEvents(response.body))) {
-        content = answer.content;
+        isEmpty = !answer.content && !answer.notFound;
         show(answer);
       }
-      if (!content) throw new Error('The answer was empty. Please try again.');
+      if (isEmpty) throw new Error('The answer was empty. Please try again.');
     } catch (error) {
       console.error('Error asking a question:', error);
       show({
