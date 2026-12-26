@@ -15,7 +15,8 @@
     "lint": "yarn run turbo:command lint",
     "lint:fix": "yarn run turbo:command lint:fix",
     "format": "yarn run turbo:command format",
-    "format:check": "yarn run turbo:command format:check"
+    "format:check": "yarn run turbo:command format:check",
+    "test": "yarn --cwd backend test && yarn --cwd frontend test"
   },
   "devDependencies": {
     "turbo": "^2.4.0"

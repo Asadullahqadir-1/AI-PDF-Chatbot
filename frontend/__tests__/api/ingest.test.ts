@@ -1,0 +1,52 @@
+import { NextRequest } from 'next/server';
+import { POST } from '@/app/api/ingest/route';
+import { processPDF } from '@/lib/pdf';
+
+const wait = jest.fn();
+
+jest.mock('@/lib/pdf', () => ({ processPDF: jest.fn() }));
+jest.mock('@/lib/langgraph-server', () => ({
+  createServerClient: () => ({
+    createThread: async () => ({ thread_id: 'thread-1' }),
+    client: { runs: { wait: (...args: unknown[]) => wait(...args) } },
+  }),
+}));
+
+const pdf = (name: string) =>
+  new File(['%PDF-1.7'], name, { type: 'application/pdf' });
+
+function upload(...files: File[]) {
+  const body = new FormData();
+  files.forEach((file) => body.append('files', file));
+  const url = 'http://localhost:3000/api/ingest';
+  return POST(new NextRequest(url, { method: 'POST', body }));
+}
+
+beforeEach(() => {
+  wait.mockReset();
+  (processPDF as jest.Mock).mockImplementation(async (file: File) => [
+    { pageContent: 'Test content', metadata: { filename: file.name } },
+  ]);
+});
+
+describe('POST /api/ingest', () => {
+  it('rejects empty requests, other files and more than five files', async () => {
+    const text = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    const many = Array.from({ length: 6 }, (_, i) => pdf(`${i}.pdf`));
+
+    expect((await upload()).status).toBe(400);
+    expect((await upload(text)).status).toBe(400);
+    expect((await upload(...many)).status).toBe(400);
+    expect(wait).not.toHaveBeenCalled();
+  });
+
+  it('sends the pages of every PDF to the ingestion graph', async () => {
+    const response = await upload(pdf('a.pdf'), pdf('b.pdf'));
+
+    expect(response.status).toBe(200);
+    const { docs } = wait.mock.calls[0][2].input;
+    expect(
+      docs.map((doc: { metadata: { filename: string } }) => doc.metadata.filename),
+    ).toEqual(['a.pdf', 'b.pdf']);
+  });
+});

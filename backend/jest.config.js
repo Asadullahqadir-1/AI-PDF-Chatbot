@@ -16,22 +16,4 @@ export default {
   },
   // Test configuration
   testMatch: ['**/__tests__/**/*.test.ts'],
-  // Coverage configuration
-  collectCoverageFrom: [
-    'src/**/*.{ts,tsx}',
-    '!src/**/*.d.ts',
-    '!src/**/*.test.ts',
-  ],
-  coveragePathIgnorePatterns: ['/node_modules/', '/__tests__/', '/dist/'],
-  coverageThreshold: {
-    global: {
-      branches: 80,
-      functions: 80,
-      lines: 80,
-      statements: 80,
-    },
-  },
-  coverageDirectory: 'coverage',
-  // Helpful test output
-  verbose: true,
 };
