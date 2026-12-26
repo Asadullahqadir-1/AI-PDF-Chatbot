@@ -49,7 +49,7 @@ async function answerQueryDirectly(
   const model = await loadChatModel(configuration.queryModel);
   const userHumanMessage = new HumanMessage(state.query);
 
-  const response = await model.invoke([userHumanMessage]);
+  const response = await model.invoke([...state.messages, userHumanMessage]);
   return { messages: [userHumanMessage, response] };
 }
 

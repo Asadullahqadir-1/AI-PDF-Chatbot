@@ -68,4 +68,13 @@ describe('Retrieval graph', () => {
     expect(search).not.toHaveBeenCalled();
     expect(result.messages).toHaveLength(2);
   });
+
+  it('remembers earlier messages in a general answer too', async () => {
+    route.mockResolvedValue({ route: 'direct' });
+
+    const first = await graph.invoke({ query: 'My name is Asad.' });
+    await graph.invoke({ ...first, query: 'What is my name?' });
+
+    expect(sent(1)).toBe('My name is Asad.\nThe answer.\nWhat is my name?');
+  });
 });
