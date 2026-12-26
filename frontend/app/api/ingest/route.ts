@@ -2,6 +2,7 @@
 import { indexConfig } from '@/constants/graphConfigs';
 import { createServerClient } from '@/lib/langgraph-server';
 import { processPDF } from '@/lib/pdf';
+import { getWorkspace } from '@/lib/workspace';
 import { Document } from '@langchain/core/documents';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -77,6 +78,11 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       );
     }
+
+    const workspace = await getWorkspace();
+    allDocs.forEach((doc) => {
+      doc.metadata.workspace = workspace;
+    });
 
     // Run the ingestion graph
     const langGraphServerClient = createServerClient();

@@ -1,0 +1,43 @@
+import { POST } from '@/app/api/chat/route';
+
+const stream = jest.fn();
+
+jest.mock('@/lib/workspace', () => ({ getWorkspace: async () => 'mine' }));
+jest.mock('@/lib/langgraph-server', () => ({
+  createServerClient: () => ({
+    client: { runs: { stream: (...args: unknown[]) => stream(...args) } },
+  }),
+}));
+
+const ask = (body: object) =>
+  POST(
+    new Request('http://localhost:3000/api/chat', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  );
+
+beforeEach(() => {
+  stream.mockReset();
+  stream.mockImplementation(async function* () {
+    yield { event: 'updates', data: {} };
+  });
+});
+
+describe('POST /api/chat', () => {
+  it('needs a question and a chat', async () => {
+    expect((await ask({ threadId: '1' })).status).toBe(400);
+    expect((await ask({ message: 'Hi' })).status).toBe(400);
+    expect(stream).not.toHaveBeenCalled();
+  });
+
+  it('searches only the PDFs of this visitor', async () => {
+    const response = await ask({ message: 'Budget?', threadId: '1' });
+
+    expect(await response.text()).toBe(
+      'data: {"event":"updates","data":{}}\n\n',
+    );
+    const { configurable } = stream.mock.calls[0][2].config;
+    expect(configurable.filterKwargs).toEqual({ workspace: 'mine' });
+  });
+});
